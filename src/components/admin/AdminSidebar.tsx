@@ -22,6 +22,7 @@ const navItems = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'Bookings', href: '/admin/bookings', icon: Calendar },
   { name: 'Services', href: '/admin/services', icon: Scissors },
+  { name: 'Kundeklub', href: '/admin/loyalty', icon: Scissors },
   { name: 'Gallery', href: '/admin/gallery', icon: ImageIcon },
   { name: 'Settings', href: '/admin/settings', icon: Settings },
 ];

@@ -2,19 +2,8 @@ import type { BookingResult } from "@/lib/booking/create-booking";
 import { siteConfig } from "@/data/site";
 import { sendEmail } from "./provider";
 
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;",
-      })[character] ?? character
-  );
-}
+import { escapeHtml } from "./html";
+import { unsubscribeUrl } from "./unsubscribe-url";
 
 function formatDateDanish(dateStr: string): string {
   // Noon avoids a date shift if the server and recipient use different zones.
@@ -108,6 +97,7 @@ function buildConfirmationHtml(booking: BookingResult): string {
           </tr>
           <tr>
             <td style="padding:20px 32px;background:#f7f4ef;text-align:center;font-size:12px;line-height:1.7;color:#77736d;">
+              ${booking.reminderToken ? `<a href="${escapeHtml(unsubscribeUrl(booking.reminderToken))}">Afmeld påmindelse om ny klipning</a><br />` : ""}
               Bookingnummer: ${bookingId}<br />
               ${siteConfig.businessName} · ${address} · <a href="mailto:${email}" style="color:#77736d;">${email}</a>
             </td>
@@ -140,7 +130,7 @@ Kom gerne 5 minutter før din tid. Der kræves ingen særlig forberedelse.
 Skal tiden ændres eller aflyses? Ring til os på ${siteConfig.contact.phone}, eller svar på denne e-mail. Kontakt os gerne så tidligt som muligt.
 
 Bookingnummer: ${booking.id}
-
+${booking.reminderToken ? `Afmeld påmindelse om ny klipning: ${unsubscribeUrl(booking.reminderToken)}\n` : ""}
 Venlig hilsen
 ${siteConfig.businessName}`;
 }

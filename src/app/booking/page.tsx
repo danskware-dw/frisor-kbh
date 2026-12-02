@@ -1,3 +1,4 @@
+import { loyaltyEnabled } from "@/lib/loyalty/config";
 import { Suspense } from "react";
 import BookingWizard from "@/components/booking/BookingWizard";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function BookingPage() {
           Tilbage til forsiden
         </Link>
         <Suspense fallback={<div className="rounded-[28px] border border-gray-200 bg-white p-8 text-center text-gray-700 shadow-lg" aria-live="polite">Henter booking…</div>}>
-          <BookingWizard initialClosures={closures} today={getDateKeyInTimeZone()} />
+          <BookingWizard showLoyalty={loyaltyEnabled()} initialClosures={closures} today={getDateKeyInTimeZone()} />
         </Suspense>
       </div>
     </main>

@@ -126,3 +126,14 @@ test("Meta works independently when both Google IDs are empty", () => {
   assert.equal(scripts.length, 1);
   assert.match(scripts[0].src, /fbevents.js/);
 });
+
+test('private membership and admin pages never initialize trackers or send page views', () => {
+  saveConsent({ statistics: true, marketing: true });
+  for (const pathname of ['/kundeklub', '/kundeklub/kort', '/kundeklub/besoeg', '/admin/loyalty']) {
+    window.location.pathname = pathname;
+    window.location.search = '?email=private@example.invalid';
+    createTracking(ids).sync();
+  }
+  assert.equal(scripts.length, 0);
+  assert.equal(views().length, 0);
+});

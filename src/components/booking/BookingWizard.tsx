@@ -26,6 +26,8 @@ import {
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/data/site";
 
+import { haircutReminderConsent } from "@/lib/booking/reminder-consent";
+
 type CustomerState = {
   name: string;
   phone: string;
@@ -80,7 +82,7 @@ function buildCalendarUrl(
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export default function BookingWizard({ initialClosures, today }: { initialClosures: SalonClosure[]; today: string }) {
+export default function BookingWizard({ initialClosures, today, showLoyalty = false }: { initialClosures: SalonClosure[]; today: string; showLoyalty?: boolean }) {
   const searchParams = useSearchParams();
   const initialServiceId = searchParams.get("service");
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -96,6 +98,7 @@ export default function BookingWizard({ initialClosures, today }: { initialClosu
   const [submitting, setSubmitting] = useState(false);
   const [successId, setSuccessId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reminderOptIn, setReminderOptIn] = useState(false);
   const [customer, setCustomer] = useState<CustomerState>({
     name: "",
     phone: "",
@@ -345,6 +348,7 @@ export default function BookingWizard({ initialClosures, today }: { initialClosu
   };
 
   const chooseTreatment = (treatmentId: string) => {
+    setReminderOptIn(false);
     setSelectedTreatment(treatmentId);
     const soleEmployee = allEmployees.length === 1 ? allEmployees[0].id : null;
     setSelectedEmployee(soleEmployee);
@@ -419,6 +423,7 @@ export default function BookingWizard({ initialClosures, today }: { initialClosu
           time: selectedTime,
           customerName: customer.name.trim(),
           customerPhone: customer.phone.trim(),
+          haircutReminder: selectedTreatmentObject.categoryId === "klip" && reminderOptIn,
           customerEmail: customer.email.trim(),
           notes: customer.notes.trim(),
         }),
@@ -452,6 +457,7 @@ export default function BookingWizard({ initialClosures, today }: { initialClosu
     setSelectedDate(null);
     setSelectedTime(null);
     setAvailableSlots([]);
+    setReminderOptIn(false);
     setCustomer({ name: "", phone: "", email: "", notes: "" });
     setFieldErrors({});
     setError(null);
@@ -956,6 +962,15 @@ export default function BookingWizard({ initialClosures, today }: { initialClosu
                     ) : null}
                   </label>
 
+                  {selectedTreatmentObject?.categoryId === "klip" && (
+                    <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-gray-700">
+                      <input type="checkbox" name="haircutReminder" checked={reminderOptIn}
+                        onChange={(event) => setReminderOptIn(event.target.checked)}
+                        className="mt-1 size-4 shrink-0 accent-emerald-700" />
+                      {haircutReminderConsent}
+                    </label>
+                  )}
+
                   <label className="grid gap-2">
                     <span className="text-[14px] font-medium text-gray-500">
                       Noter <span className="font-normal text-gray-500">(valgfrit)</span>
@@ -1005,6 +1020,7 @@ export default function BookingWizard({ initialClosures, today }: { initialClosu
           ) : null}
 
           {/* ── Step 4: Success ── */}
+          {step === 4 && showLoyalty && <p className="rounded-xl bg-emerald-50 p-4 text-center text-sm text-emerald-900">Dit besøg tæller i kundeklubben. <a href="/kundeklub" className="font-semibold underline">Log ind og se dit stempelkort</a>.</p>}
           {step === 4 ? (
             <div className="space-y-6 text-center">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">

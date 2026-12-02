@@ -1,12 +1,14 @@
 import { randomUUID } from "crypto";
 import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { bookings, customers } from "@/lib/db/schema";
+import { bookings, customers, haircutReminders } from "@/lib/db/schema";
 import { assertSlotAvailable } from "./availability";
 import { getTreatmentById, getEmployeeById } from "./catalog";
 import { BookingError } from "./errors";
 import type { CreateBookingInput } from "./validation";
 import { isValidPhone, isValidEmail } from "./validation";
+
+import { haircutReminderConsent } from "./reminder-consent";
 
 export type BookingResult = {
   id: string;
@@ -16,6 +18,7 @@ export type BookingResult = {
   employeeId: string;
   employeeName: string;
   customerId: string;
+  reminderToken?: string;
   customerName: string;
   customerPhone: string;
   customerEmail: string;
@@ -67,6 +70,7 @@ export async function createBooking(
     );
 
     // Find or create customer
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${"customer:" + normalizedEmail}))`);
     let customerId: string;
     const [existingCustomer] = await tx
       .select()
@@ -109,7 +113,16 @@ export async function createBooking(
       createdAt,
     });
 
+    let reminderToken: string | undefined;
+    if (input.haircutReminder && treatment.categoryId === "klip") {
+      const [reminder] = await tx.insert(haircutReminders).values({
+        bookingId, email: normalizedEmail, consentText: haircutReminderConsent,
+      }).returning({ token: haircutReminders.token });
+      reminderToken = reminder.token;
+    }
+
     return {
+      reminderToken,
       id: bookingId,
       treatmentId: treatment.id,
       treatmentName: treatment.name,

@@ -16,12 +16,14 @@ export interface SendEmailOptions {
   html: string;
   text?: string;
   replyTo?: string;
+  idempotencyKey?: string;
 }
 
 export async function sendEmail(options: SendEmailOptions): Promise<void> {
   const resend = getResendClient();
 
   if (!resend) {
+    if (options.idempotencyKey) throw new Error("Email provider is not configured.");
     console.error(
       "[Notifications] RESEND_API_KEY is NOT set in environment. Email skipped:",
       options.subject,
@@ -48,7 +50,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<void> {
     subject: options.subject,
     html: options.html,
     text: options.text,
-  });
+  }, options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : undefined);
 
   if (error) {
     console.error("[Notifications] Resend API error:", JSON.stringify(error));

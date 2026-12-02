@@ -1,3 +1,4 @@
+import { isPrivatePath } from "./private-path";
 import { getConsent } from "./consent";
 
 type TagCommand = (...args: unknown[]) => void;
@@ -45,6 +46,12 @@ export function createTracking(ids: TrackingIds) {
 
   function sync() {
     if (typeof window === "undefined") return;
+    if (isPrivatePath(window.location.pathname)) {
+      if (googleInitialized) window.gtag?.("consent", "update", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+      if (metaInitialized) window.fbq?.("consent", "revoke");
+      googlePages.clear(); metaPage = null; marketingGranted = false;
+      return;
+    }
     const consent = getConsent();
     const pageLocation = `${window.location.origin}${window.location.pathname}${window.location.search}`;
 

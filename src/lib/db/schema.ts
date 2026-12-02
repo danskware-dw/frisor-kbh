@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   integer,
@@ -8,6 +9,7 @@ import {
   uuid,
   index,
   uniqueIndex,
+  check,
 } from "drizzle-orm/pg-core";
 
 // ── Enums ──────────────────────────────────────────────────────────────────────
@@ -120,6 +122,17 @@ export const bookings = pgTable(
   ]
 ).enableRLS();
 
+export const haircutReminders = pgTable("haircut_reminders", {
+  bookingId: text("booking_id").primaryKey().references(() => bookings.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  consentText: text("consent_text").notNull(),
+  consentAt: timestamp("consent_at", { withTimezone: true }).notNull().defaultNow(),
+  token: uuid("token").notNull().unique().defaultRandom(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  firstAttemptAt: timestamp("first_attempt_at", { withTimezone: true }),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+}).enableRLS();
+
 export const emailLogs = pgTable("email_logs", {
   id: uuid("id").primaryKey().defaultRandom(),
   bookingId: text("booking_id"),
@@ -169,3 +182,63 @@ export const galleryImages = pgTable(
     index("gallery_images_sort_order_idx").on(table.sortOrder),
   ]
 ).enableRLS();
+
+// Customer loyalty is server-only; no public Data API policies are granted.
+export const loyaltyMembers = pgTable('loyalty_members', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  customerId: text('customer_id').references(() => customers.id),
+  email: text('email').notNull().unique(),
+  name: text('name').notNull(),
+  phone: text('phone').notNull().default(''),
+  credentialVersion: integer('credential_version').notNull().default(1),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, table => [check('loyalty_email_normalized',sql`${table.email} = lower(trim(${table.email}))`)]).enableRLS();
+
+export const loyaltyVisits = pgTable('loyalty_visits', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  memberId: uuid('member_id').notNull().references(() => loyaltyMembers.id),
+  requestId: uuid('request_id').notNull().unique(),
+  kind: text('kind').notNull(),
+  paidConfirmed: boolean('paid_confirmed').notNull(),
+  rewardTreatmentId: text('reward_treatment_id').references(() => treatments.id),
+  happenedAt: timestamp('happened_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  actorId: uuid('actor_id').notNull().references(() => adminUsers.id),
+  voidedAt: timestamp('voided_at', { withTimezone: true }),
+  voidedBy: uuid('voided_by').references(() => adminUsers.id),
+  voidReason: text('void_reason'),
+}, table => [index('loyalty_visits_member_idx').on(table.memberId),check('loyalty_visit_kind',sql`${table.kind} IN ('paid','reward')`),check('loyalty_visit_payment',sql`(${table.kind}='paid' AND ${table.paidConfirmed}=true AND ${table.rewardTreatmentId} IS NULL) OR (${table.kind}='reward' AND ${table.paidConfirmed}=false AND ${table.rewardTreatmentId} IS NOT NULL)`)]).enableRLS();
+
+export const loyaltyRequests = pgTable('loyalty_requests', {
+  intentId: uuid('intent_id').notNull().defaultRandom(),
+  id: uuid('id').primaryKey().defaultRandom(),
+  memberId: uuid('member_id').notNull().references(() => loyaltyMembers.id),
+  kind: text('kind').notNull(),
+  status: text('status').notNull().default('pending'),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  resolvedBy: uuid('resolved_by').references(() => adminUsers.id),
+  visitId: uuid('visit_id').references(() => loyaltyVisits.id),
+}, table => [index('loyalty_requests_member_idx').on(table.memberId,table.submittedAt),uniqueIndex('loyalty_request_intent_idx').on(table.memberId,table.intentId),uniqueIndex('loyalty_one_pending_request').on(table.memberId).where(sql`${table.status} = 'pending'`),check('loyalty_request_kind',sql`${table.kind} IN ('stamp','reward')`),check('loyalty_request_status',sql`${table.status} IN ('pending','approved','rejected','expired')`)]).enableRLS();
+
+export const loyaltyVisitBookings = pgTable('loyalty_visit_bookings', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  bookingId: text('booking_id').notNull().references(() => bookings.id),
+  visitId: uuid('visit_id').notNull().references(() => loyaltyVisits.id),
+  linkedAt: timestamp('linked_at', { withTimezone: true }).notNull().defaultNow(),
+  releasedAt: timestamp('released_at', { withTimezone: true }),
+}, table => [uniqueIndex('loyalty_active_booking').on(table.bookingId).where(sql`${table.releasedAt} IS NULL`)]).enableRLS();
+
+export const loyaltyAccessTokens = pgTable('loyalty_access_tokens', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tokenHash: text('token_hash').notNull().unique(),
+  email: text('email').notNull(),
+  name: text('name').notNull(),
+  phone: text('phone').notNull().default(''),
+  ipHash: text('ip_hash').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+}, table => [index('loyalty_access_email_idx').on(table.email,table.createdAt), index('loyalty_access_ip_idx').on(table.ipHash,table.createdAt)]).enableRLS();

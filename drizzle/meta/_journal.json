@@ -29,6 +29,20 @@
       "when": 1792573007083,
       "tag": "0003_salon_closures",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795524318545,
+      "tag": "0004_haircut_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796171699239,
+      "tag": "0005_website_loyalty",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,13 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   : "*.supabase.co";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/kundeklub/:path*", headers: [
+      { key: "Referrer-Policy", value: "strict-origin" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      { key: "X-Frame-Options", value: "DENY" },
+    ] }];
+  },
   images: {
     // Gallery and treatment images live in Supabase Storage. Serving them through
     // the Next.js optimizer resizes them and caches the result, so Supabase egress

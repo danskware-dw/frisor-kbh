@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/cron/haircut-reminders", "schedule": "0 10 * * *" }
+  ]
+}

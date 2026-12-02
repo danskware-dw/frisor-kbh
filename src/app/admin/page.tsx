@@ -1,3 +1,5 @@
+import { loyaltyEnabled } from "@/lib/loyalty/config";
+import { LoyaltyPendingRequests } from "@/components/admin/LoyaltyPendingRequests";
 import { CalendarDays, DollarSign, Users, TrendingUp } from "lucide-react";
 import { asc, eq } from "drizzle-orm";
 import { Scorecard } from "@/components/admin/Scorecard";
@@ -47,6 +49,7 @@ export default async function AdminDashboardPage() {
         </p>
       </div>
 
+      {loyaltyEnabled() && currentAdmin.role === "admin" && <LoyaltyPendingRequests compact />}
       <SalonClosures closures={closures} today={getDateKeyInTimeZone()} canManage={currentAdmin.role === "admin"} />
 
       {/* KPI Row */}

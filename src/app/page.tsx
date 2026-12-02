@@ -1,3 +1,4 @@
+import { loyaltyEnabled } from "@/lib/loyalty/config";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
@@ -65,7 +66,7 @@ export default async function Home() {
 
   return (
     <>
-      <Header />
+      <Header showLoyalty={loyaltyEnabled()} />
       {/* REC-04: id="main-content" enables skip-to-content link target */}
       <main id="main-content" className="flex min-h-screen flex-col">
         <Hero closures={closures} today={getDateKeyInTimeZone()} />

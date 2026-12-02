@@ -1,10 +1,15 @@
+import { loyaltyEnabled } from "@/lib/loyalty/config";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { completeBookingAction } from "../actions";
+import { eq, sql } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/admin";
 import { getDb } from "@/lib/db/client";
 import { bookings, customers } from "@/lib/db/schema";
 import { CancelBookingForm } from "@/components/admin/CancelBookingForm";
+import { StampBookingForm } from "@/components/admin/StampBookingForm";
+import { bookingMemberSql } from "@/lib/loyalty/booking-stamp";
+import { getSummary } from "@/lib/loyalty/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +24,23 @@ const statusColors = {
 export default async function BookingDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin();
   const { id } = await params;
-  const [row] = await getDb().select({ booking: bookings, customer: customers })
+  const [row] = await getDb().select({ booking: bookings, customer: customers, ended: sql<boolean>`
+    ${bookings.date}::date + ${bookings.time}::time + ${bookings.durationMinutes} * interval '1 minute'
+      <= now() AT TIME ZONE 'Europe/Copenhagen'
+  ` })
     .from(bookings).leftJoin(customers, eq(bookings.customerId, customers.id))
     .where(eq(bookings.id, id)).limit(1);
   if (!row) notFound();
 
   const { booking, customer } = row;
+  const loyaltyMember = loyaltyEnabled() && admin.role === "admin" && customer
+    ? ((await getDb().$client.query(bookingMemberSql, [booking.id])).rows[0] as { id: string } | undefined) ?? null
+    : null;
+  const stampedAlready = loyaltyMember
+    ? (await getDb().$client.query("SELECT 1 FROM loyalty_visit_bookings WHERE booking_id=$1 AND released_at IS NULL", [booking.id])).rows.length > 0
+    : false;
+  const canStamp = Boolean(loyaltyMember) && !stampedAlready && row.ended && (booking.status === "confirmed" || booking.status === "completed");
+  const loyaltySummary = canStamp && loyaltyMember ? await getSummary(loyaltyMember.id) : null;
   const customerName = customer?.name ?? "Ukendt kunde";
   const dateLabel = new Intl.DateTimeFormat("da-DK", {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Copenhagen",
@@ -57,6 +73,19 @@ export default async function BookingDetailsPage({ params }: { params: Promise<{
           <div className="sm:col-span-2"><dt className="text-gray-500">Bookingnummer</dt><dd className="mt-1 break-all text-gray-700">{booking.id}</dd></div>
         </dl>
         <div className="border-t border-gray-200 p-4 sm:p-6">
+          {canStamp && loyaltyMember && loyaltySummary && (
+            <StampBookingForm bookingId={booking.id} availableRewards={loyaltySummary.availableRewards} memberHref={`/admin/loyalty/${loyaltyMember.id}`} />
+          )}
+          {stampedAlready && <p className="mb-4 text-sm text-emerald-800">Besøget er registreret i kundeklubben.</p>}
+          {admin.role === "admin" && booking.status === "confirmed" && row.ended && !canStamp && (
+            <form action={completeBookingAction.bind(null, booking.id)} className="mb-4">
+
+              <button className="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white">
+                Markér besøg som gennemført
+              </button>
+            </form>
+          )}
+          {loyaltyMember && <p className="mb-4 text-sm"><Link href={`/admin/loyalty/${loyaltyMember.id}`} className="text-emerald-700 underline">Åbn kundekort · historik og gratis klipning</Link></p>}
           <CancelBookingForm bookingId={booking.id} customerName={customerName} appointmentLabel={appointmentLabel} status={booking.status} canManage={admin.role === "admin"} />
         </div>
       </div>

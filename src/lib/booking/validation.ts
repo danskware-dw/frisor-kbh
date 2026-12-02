@@ -27,6 +27,7 @@ export const createBookingSchema = z.object({
   time: z.string().regex(TIME_REGEX, "Ugyldigt tidspunkt (HH:MM)."),
   customerName: z.string().min(1, "Navn er påkrævet."),
   customerPhone: z.string().min(1, "Telefonnummer er påkrævet."),
+  haircutReminder: z.boolean().optional(),
   customerEmail: z.string().email("E-mailadressen er ugyldig."),
   notes: z.string().optional().default(""),
 });

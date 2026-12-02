@@ -98,3 +98,15 @@ BOOKING_NOTIFICATION_EMAIL="kbhfrisor@gmail.com"
 ```
 
 Domænet i `EMAIL_FROM` skal være verificeret i Resend. `EMAIL_REPLY_TO` er den adresse, kundens svar sendes til. `BOOKING_NOTIFICATION_EMAIL` er den adresse, der modtager besked om nye bookinger.
+
+### Klippepåmindelser
+
+Kør `drizzle/0004_haircut_reminders.sql` på salonens database før deployment.
+Sæt en tilfældig `CRON_SECRET` i Vercels produktionsmiljø (fx genereret med
+`openssl rand -hex 32`). Funktionen bruger den eksisterende Resend-konfiguration.
+Produktionsdeployet registrerer den daglige kørsel fra `vercel.json`.
+
+Kunden kan vælge én påmindelse ved booking af en klipning. Efter besøget åbner
+Ahmad bookingdetaljerne og vælger **Markér besøg som gennemført**. Funktionen
+bliver tilgængelig efter aftalens sluttid. Påmindelsen forfalder efter 28 dage.
+Kunden kan afmelde via sin bookingbekræftelse eller påmindelsen.

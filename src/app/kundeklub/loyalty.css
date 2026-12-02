@@ -1,0 +1,47 @@
+.loyalty-input {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  padding: 0.8rem 1rem;
+  color: var(--color-text);
+  outline-offset: 3px;
+}
+.loyalty-input:focus-visible {
+  outline: 2px solid var(--color-brand-light);
+}
+.loyalty-button,
+.loyalty-button-secondary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.8rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.loyalty-button {
+  background: #55a09d;
+  color: #071b1a;
+}
+.loyalty-button:hover {
+  background: #6db7b3;
+}
+.loyalty-button-secondary {
+  border: 1px solid #55a09d;
+  color: #8dc8c5;
+  background: transparent;
+}
+.loyalty-button:focus-visible,
+.loyalty-button-secondary:focus-visible {
+  outline: 2px solid #8dc8c5;
+  outline-offset: 4px;
+}
+.loyalty-button:disabled,
+.loyalty-button-secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

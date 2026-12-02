@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function PrivatlivspolitikPage() {
-  const updatedDate = "12. november 2026";
+  const updatedDate = "2. december 2026";
 
   return (
     <main
@@ -116,7 +116,7 @@ export default function PrivatlivspolitikPage() {
               </p>
               <ul className="list-disc list-inside space-y-2 mt-4 ml-2">
                 <li>Bekræftelse og administration af din booking</li>
-                <li>Afsendelse af bookingbekræftelse og påmindelser via e-mail</li>
+                <li>Afsendelse af bookingbekræftelse via e-mail</li>
                 <li>Kontakt i forbindelse med ændringer eller aflysninger</li>
               </ul>
             </section>
@@ -131,14 +131,25 @@ export default function PrivatlivspolitikPage() {
                 idet oplysningerne er nødvendige for at kunne gennemføre og
                 administrere din bookingaftale.
               </p>
+              <p className="mt-4">
+                Vælger du en klippepåmindelse, gemmer vi dit valg, ordlyden og tidspunktet.
+                Med dit samtykke (artikel 6, stk. 1, litra a) kan vi sende én invitation
+                til en ny tid cirka fire uger efter klipningen. Du kan trække samtykket
+                tilbage via linket i din bookingbekræftelse eller påmindelse.
+              </p>
             </section>
 
+            <section>
+              <h2 className="text-white font-heading text-2xl uppercase tracking-wide mb-4">Kundeklub og stempelkort</h2>
+              <p>Når du tilmelder dig kundeklubben, gemmer vi dit navn, din bekræftede e-mailadresse, eventuelt telefonnummer samt anmodninger, godkendte besøg, stempler og indløste belønninger. Oplysningerne bruges til at administrere dit kort og vises for dig og salonens autoriserede administratorer. Tilmelding til kundeklubben tilmelder dig ikke markedsføring.</p>
+              <p className="mt-3">Et nødvendigt login-cookie holder dig logget ind i op til 12 måneder, så du ikke skal logge ind ved hvert besøg. Du kan altid logge ud på dit kort. Login-links udløber efter 15 minutter; deres gemte oplysninger slettes ved næste login-anmodning efter 24 timer. Din kundeklubkonto og besøgshistorik gemmes, mens kontoen er aktiv, så dine stempler bevares. Kontakt salonen, hvis du ønsker kontoen lukket og dine oplysninger slettet.</p>
+            </section>
             <section>
               <h2 className="text-white font-heading text-2xl uppercase tracking-wide mb-4">
                 5. Opbevaringsperiode
               </h2>
               <p>
-                Vi opbevarer dine personoplysninger i op til 12 måneder efter
+                Vi opbevarer dine bookingoplysninger i op til 12 måneder efter
                 dit besøg. Herefter slettes oplysningerne, medmindre vi er
                 forpligtet til at opbevare dem længere af regnskabsmæssige eller
                 lovgivningsmæssige årsager.
@@ -156,7 +167,7 @@ export default function PrivatlivspolitikPage() {
               <ul className="list-disc list-inside space-y-2 mt-4 ml-2">
                 <li>
                   <strong className="text-white">Resend</strong> — e-mailudbyder
-                  der anvendes til at sende bookingbekræftelser
+                  der anvendes til at sende bookingbekræftelser og klippepåmindelser
                 </li>
                 <li>
                   <strong className="text-white">Supabase</strong> — database-

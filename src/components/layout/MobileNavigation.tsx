@@ -4,13 +4,15 @@ import { Button } from "@/components/ui/Button";
 
 interface MobileNavigationProps {
   isOpen: boolean;
+  showLoyalty?: boolean;
   onClose: () => void;
 }
 
 const focusableSelector =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
+export function MobileNavigation({ isOpen, onClose, showLoyalty = false }: MobileNavigationProps) {
+  const links = showLoyalty ? [...navigation, { label: "Kundeklub", href: "/kundeklub" }] : navigation;
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
 
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center space-y-8 px-4 py-10">
         <nav aria-label="Mobil hovednavigation" className="flex flex-col items-center space-y-5">
-          {navigation.map((item) => (
+          {links.map((item) => (
             <a
               key={item.label}
               href={item.href}

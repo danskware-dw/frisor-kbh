@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ booking }, { status: 201 });
+    return NextResponse.json({ booking: { ...booking, reminderToken: undefined } }, { status: 201 });
   } catch (error) {
     if (error instanceof BookingError) {
       console.warn(

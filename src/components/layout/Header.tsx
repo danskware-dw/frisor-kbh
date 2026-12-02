@@ -8,7 +8,8 @@ import { MobileNavigation } from "./MobileNavigation";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Header() {
+export function Header({ showLoyalty = false }: { showLoyalty?: boolean }) {
+  const links = showLoyalty ? [...navigation, { label: "Kundeklub", href: "/kundeklub" }] : navigation;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -44,7 +45,7 @@ export function Header() {
   const closeMobileMenu = useCallback(() => {
     setIsMobileMenuOpen(false);
     requestAnimationFrame(() => menuButtonRef.current?.focus());
-  }, []);
+  }, [setIsMobileMenuOpen]);
 
   return (
     <header
@@ -72,7 +73,7 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <nav aria-label="Hovednavigation" className="hidden space-x-8 md:flex">
-            {navigation.map((item) => (
+            {links.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
@@ -134,6 +135,7 @@ export function Header() {
 
       {/* Mobile Navigation Modal */}
       <MobileNavigation
+        showLoyalty={showLoyalty}
         isOpen={isMobileMenuOpen}
         onClose={closeMobileMenu}
       />
