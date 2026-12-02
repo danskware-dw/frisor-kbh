@@ -5,6 +5,19 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   : "*.supabase.co";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    // The Vercel address serves the same site, but logins, cookies and email
+    // links only work on the real domain. Send visitors there. API routes are
+    // left alone so Vercel cron calls are never redirected.
+    return [
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "frisor-kbh.vercel.app" }],
+        destination: "https://www.frisorkbh.dk/:path",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [{ source: "/kundeklub/:path*", headers: [
       { key: "Referrer-Policy", value: "strict-origin" },
