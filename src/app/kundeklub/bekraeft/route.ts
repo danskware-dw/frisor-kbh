@@ -24,7 +24,7 @@ export function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token") ?? "";
   if (!/^[A-Za-z0-9_-]{43}$/.test(token))
     return page(
-      '<h1>Linket er ugyldigt</h1><a href="/kundeklub">Bed om et nyt login-link</a>',
+      '<h1>Linket er ugyldigt</h1><a href="/kundeklub" style="color:#55a09d">Bed om et nyt login-link</a>',
       400,
     );
   return page(
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const status = error instanceof LoyaltyError ? error.status : 500;
     return page(
-      `<h1>Linket kunne ikke bruges</h1><p>${escapeHtml(error instanceof LoyaltyError ? error.message : "Prøv igen om lidt.")}</p><a href="/kundeklub">Bed om et nyt login-link</a>`,
+      `<h1>Linket kunne ikke bruges</h1><p>${escapeHtml(error instanceof LoyaltyError ? error.message : "Prøv igen om lidt.")}</p><a href="/kundeklub" style="color:#55a09d">Bed om et nyt login-link</a>`,
       status,
     );
   }

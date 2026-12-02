@@ -92,22 +92,46 @@ export function LoyaltyCard({
           </p>
           <div className="relative my-7">
             <div
-              className="grid grid-cols-5 gap-2 sm:gap-4"
+              className="grid grid-cols-6 gap-2 sm:gap-3"
               aria-label={`${data.summary.stampBalance} stempler. ${data.summary.availableRewards} gratis klipninger.`}
             >
               {Array.from({ length: 5 }, (_, i) => (
                 <div
                   key={i}
-                  className={`flex aspect-square items-center justify-center rounded-full border-2 ${i < filled ? "border-[#173c36] bg-[#173c36] text-[#ece9df]" : "border-dashed border-[#173c36]/30"}`}
+                  className="flex flex-col items-center gap-1.5"
                   aria-hidden
                 >
-                  {i < filled ? (
-                    <Scissors className="h-6 w-6" />
-                  ) : (
-                    <span className="text-sm text-[#173c36]/55">{i + 1}</span>
-                  )}
+                  <div
+                    className={`flex aspect-square w-full items-center justify-center rounded-full border-2 ${i < filled ? "border-[#173c36] bg-[#173c36] text-[#ece9df]" : "border-dashed border-[#173c36]/30"}`}
+                  >
+                    {i < filled ? (
+                      <Scissors className="h-5 w-5 sm:h-6 sm:w-6" />
+                    ) : (
+                      <span className="text-xs sm:text-sm text-[#173c36]/55">
+                        {i + 1}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-[#173c36]/60">
+                    {i + 1}
+                  </span>
                 </div>
               ))}
+              <div
+                className="flex flex-col items-center gap-1.5"
+                aria-hidden
+              >
+                <div
+                  className={`flex aspect-square w-full items-center justify-center rounded-full border-2 ${ready ? "border-[#173c36] bg-[#55a09d] text-[#0b0d0d] shadow-[0_0_18px_rgba(85,160,157,0.45)]" : "border-dashed border-[#173c36]/45 bg-[#173c36]/5 text-[#173c36]/70"}`}
+                >
+                  <Gift className="h-5 w-5 sm:h-6 sm:w-6" />
+                </div>
+                <span
+                  className={`text-[11px] font-semibold ${ready ? "text-[#173c36]" : "text-[#173c36]/70"}`}
+                >
+                  Gratis
+                </span>
+              </div>
             </div>
             {surplus > 0 && (
               <span

@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
         destination: "https://www.frisorkbh.dk/:path",
         permanent: false,
       },
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "frisorkbh.dk" }],
+        destination: "https://www.frisorkbh.dk/:path",
+        permanent: true,
+      },
     ];
   },
   async headers() {
