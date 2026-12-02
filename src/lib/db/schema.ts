@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -208,6 +209,9 @@ export const loyaltyVisits = pgTable('loyalty_visits', {
   voidedAt: timestamp('voided_at', { withTimezone: true }),
   voidedBy: uuid('voided_by').references(() => adminUsers.id),
   voidReason: text('void_reason'),
+  receiptPayload: jsonb('receipt_payload'),
+  receiptPreparedAt: timestamp('receipt_prepared_at', { withTimezone: true }),
+  receiptSentAt: timestamp('receipt_sent_at', { withTimezone: true }),
 }, table => [index('loyalty_visits_member_idx').on(table.memberId),check('loyalty_visit_kind',sql`${table.kind} IN ('paid','reward')`),check('loyalty_visit_payment',sql`(${table.kind}='paid' AND ${table.paidConfirmed}=true AND ${table.rewardTreatmentId} IS NULL) OR (${table.kind}='reward' AND ${table.paidConfirmed}=false AND ${table.rewardTreatmentId} IS NOT NULL)`)]).enableRLS();
 
 export const loyaltyRequests = pgTable('loyalty_requests', {

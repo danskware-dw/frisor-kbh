@@ -118,7 +118,7 @@ export async function getMemberDetail(memberId: string, actorId: string) {
   );
   if (!member) throw new LoyaltyError("Kunden blev ikke fundet.", 404);
   const { rows: visits } = await db.query(
-    `SELECT v.*,a.full_name AS actor_name,COALESCE((SELECT array_agg(booking_id) FROM loyalty_visit_bookings l WHERE l.visit_id=v.id AND l.released_at IS NULL),'{}') AS booking_ids FROM loyalty_visits v JOIN admin_users a ON a.id=v.actor_id WHERE v.member_id=$1 ORDER BY v.created_at DESC LIMIT 100`,
+    `SELECT v.id,v.member_id,v.request_id,v.kind,v.paid_confirmed,v.reward_treatment_id,v.happened_at,v.created_at,v.actor_id,v.voided_at,v.voided_by,v.void_reason,a.full_name AS actor_name,COALESCE((SELECT array_agg(booking_id) FROM loyalty_visit_bookings l WHERE l.visit_id=v.id AND l.released_at IS NULL),'{}') AS booking_ids FROM loyalty_visits v JOIN admin_users a ON a.id=v.actor_id WHERE v.member_id=$1 ORDER BY v.created_at DESC LIMIT 100`,
     [memberId],
   );
   const { rows: requests } = await db.query(

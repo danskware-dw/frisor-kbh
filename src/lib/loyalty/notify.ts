@@ -54,7 +54,9 @@ export function visitEmail(input: {
 
 /**
  * Email the member after a stamp or reward was recorded. Safe to call more
- * than once for the same visit: the provider deduplicates on the visit ID.
+ * than once for the same visit: persist the payload before sending and reuse
+ * it on retries. Successful sends are recorded; ambiguous attempts stop before
+ * the provider's 24-hour idempotency window ends.
  * Never throws; a failed email must not undo or block the stamp.
  */
 export async function sendVisitEmail(
@@ -63,16 +65,50 @@ export async function sendVisitEmail(
 ): Promise<boolean> {
   try {
     validId(visitId);
-    const {
-      rows: [v],
-    } = await getDb().$client.query(
-      "SELECT v.kind,v.voided_at,m.id AS member_id,m.name,m.email,m.phone,m.active FROM loyalty_visits v JOIN loyalty_members m ON m.id=v.member_id WHERE v.id=$1",
+    const receipt = await transaction(async (tx) => {
+      const {
+        rows: [v],
+      } = await tx.query(
+        "SELECT v.kind,v.voided_at,v.receipt_payload,v.receipt_prepared_at,v.receipt_sent_at,m.id AS member_id,m.name,m.email,m.phone,m.active FROM loyalty_visits v JOIN loyalty_members m ON m.id=v.member_id WHERE v.id=$1 FOR UPDATE OF v",
+        [visitId],
+      );
+      if (!v || v.voided_at || !v.active) return null;
+      if (v.receipt_sent_at) return { sent: true as const };
+      // Resend only retains idempotency keys for 24 hours. An ambiguous old
+      // attempt needs manual reconciliation, not another potentially duplicate send.
+      if (v.receipt_payload) {
+        if (
+          Date.now() - new Date(v.receipt_prepared_at).getTime() >=
+          23 * 60 * 60 * 1000
+        )
+          throw new Error(
+            "Receipt retry window ended; check delivery before retrying.",
+          );
+        return {
+          sent: false as const,
+          payload: v.receipt_payload as SendEmailOptions,
+        };
+      }
+      const summary = await getSummary(v.member_id, tx);
+      const cardUrl = await createCardLink(tx, v);
+      const payload: SendEmailOptions = {
+        ...visitEmail({ ...v, ...summary, cardUrl, visitId }),
+        from: process.env.EMAIL_FROM || "FRISØR KBH <booking@frisorkbh.dk>",
+        replyTo: process.env.EMAIL_REPLY_TO || siteConfig.contact.email,
+      };
+      await tx.query(
+        "UPDATE loyalty_visits SET receipt_payload=$2::jsonb,receipt_prepared_at=now() WHERE id=$1",
+        [visitId, JSON.stringify(payload)],
+      );
+      return { sent: false as const, payload };
+    });
+    if (!receipt) return false;
+    if (receipt.sent) return true;
+    await deliver(receipt.payload);
+    await getDb().$client.query(
+      "UPDATE loyalty_visits SET receipt_sent_at=COALESCE(receipt_sent_at,now()) WHERE id=$1",
       [visitId],
     );
-    if (!v || v.voided_at || !v.active) return false;
-    const summary = await getSummary(v.member_id);
-    const cardUrl = await transaction((tx) => createCardLink(tx, v));
-    await deliver(visitEmail({ ...v, ...summary, cardUrl, visitId }));
     return true;
   } catch (error) {
     console.error(`[Loyalty] Visit email failed for ${visitId}:`, error);

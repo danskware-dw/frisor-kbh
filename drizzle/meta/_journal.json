@@ -50,6 +50,13 @@
       "when": 1796175163123,
       "tag": "0006_loyalty_card_links",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796229368111,
+      "tag": "0007_loyalty_receipts",
+      "breakpoints": true
     }
   ]
 }

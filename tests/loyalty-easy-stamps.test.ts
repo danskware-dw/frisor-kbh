@@ -225,3 +225,75 @@ test("Ahmad adds a walk-in once; a welcome email is sent; repeating returns the 
     ),
   );
 });
+
+test("receipt retry preserves the exact payload after an ambiguous failure and a balance change", async () => {
+  const { visitId } = await recordVisit(paid(), f.adminId);
+  const sent: SendEmailOptions[] = [];
+  assert.equal(
+    await sendVisitEmail(visitId, async (m) => {
+      sent.push(m);
+      throw new Error("response lost");
+    }),
+    false,
+  );
+  await recordVisit(paid(), f.adminId);
+  assert.equal(
+    await sendVisitEmail(visitId, async (m) => {
+      sent.push(m);
+    }),
+    true,
+  );
+  assert.deepEqual(sent[1], sent[0]);
+  await sendVisitEmail(visitId, async (m) => {
+    sent.push(m);
+  });
+  assert.equal(sent.length, 2, "successful receipt is not sent again");
+});
+
+test("concurrent receipt sends share a payload and one card token", async () => {
+  const { visitId } = await recordVisit(paid(), f.adminId);
+  const sent: SendEmailOptions[] = [];
+  await Promise.all([
+    sendVisitEmail(visitId, async (m) => {
+      sent.push(m);
+    }),
+    sendVisitEmail(visitId, async (m) => {
+      sent.push(m);
+    }),
+  ]);
+  assert.ok(sent.length >= 1);
+  for (const mail of sent) assert.deepEqual(mail, sent[0]);
+  const {
+    rows: [r],
+  } = await f.client.query(
+    "SELECT count(*)::int AS n FROM loyalty_access_tokens WHERE reusable",
+  );
+  assert.equal(r.n, 1);
+});
+
+test("ambiguous receipt attempts never resend past the provider deduplication window", async () => {
+  const { visitId } = await recordVisit(paid(), f.adminId);
+  await sendVisitEmail(visitId, async () => {
+    throw new Error("response lost");
+  });
+  await f.client.query(
+    "UPDATE loyalty_visits SET receipt_prepared_at=now()-interval '24 hours' WHERE id=$1",
+    [visitId],
+  );
+  let calls = 0;
+  assert.equal(
+    await sendVisitEmail(visitId, async () => {
+      calls++;
+    }),
+    false,
+  );
+  assert.equal(calls, 0);
+});
+
+test("admin history never serializes saved email login links to the browser", async () => {
+  const { getMemberDetail } = await import("../src/lib/loyalty/queries");
+  const { visitId } = await recordVisit(paid(), f.adminId);
+  await sendVisitEmail(visitId, async () => {});
+  const history = await getMemberDetail(f.memberId, f.adminId);
+  assert.equal("receipt_payload" in history.visits[0], false);
+});

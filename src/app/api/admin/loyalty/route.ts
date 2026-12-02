@@ -21,6 +21,7 @@ const action = z.discriminatedUnion("action", [
     paidConfirmed: z.boolean().default(false),
     haircutConfirmed: z.boolean().default(false),
     existingVisitId: z.uuid().optional(),
+    separateVisitConfirmed: z.boolean().default(false),
   }),
   z.object({
     action: z.literal("record"),
@@ -50,13 +51,19 @@ export async function POST(request: Request) {
     const input = parsed.data;
     let emailVisitId: string | null = null;
     if (input.action === "resolve") {
-      const resolved = await resolveVisitRequest(input.requestId, input.decision, admin.id, {
-        bookingIds: input.bookingIds,
-        paidConfirmed: input.paidConfirmed,
-        haircutConfirmed: input.haircutConfirmed,
-        existingVisitId: input.existingVisitId,
-        rewardTreatmentId: process.env.LOYALTY_REWARD_TREATMENT_ID,
-      });
+      const resolved = await resolveVisitRequest(
+        input.requestId,
+        input.decision,
+        admin.id,
+        {
+          bookingIds: input.bookingIds,
+          paidConfirmed: input.paidConfirmed,
+          haircutConfirmed: input.haircutConfirmed,
+          existingVisitId: input.existingVisitId,
+          separateVisitConfirmed: input.separateVisitConfirmed,
+          rewardTreatmentId: process.env.LOYALTY_REWARD_TREATMENT_ID,
+        },
+      );
       // A request linked to an already-recorded visit has had its email already.
       if (input.decision === "approve" && !input.existingVisitId)
         emailVisitId = resolved.visitId;
@@ -70,7 +77,7 @@ export async function POST(request: Request) {
         },
         admin.id,
       );
-      if (!recorded.replayed) emailVisitId = recorded.visitId;
+      emailVisitId = recorded.visitId; // Receipt service skips successful sends and safely retries failures.
     }
     if (emailVisitId) {
       const visitId = emailVisitId;

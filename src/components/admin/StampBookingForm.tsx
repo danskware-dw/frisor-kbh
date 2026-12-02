@@ -60,6 +60,14 @@ export function StampBookingForm({
         {pending ? "Gemmer…" : "Betalt · gennemfør og giv stempel"}
       </button>
       {state.message && (
+        <a
+          href={memberHref}
+          className="block min-h-11 text-sm font-semibold text-emerald-900 underline"
+        >
+          Åbn kundekort og saml behandlinger
+        </a>
+      )}
+      {state.message && (
         <p role="alert" className="text-sm text-red-700">
           {state.message}
         </p>

@@ -110,3 +110,11 @@ Kunden kan vælge én påmindelse ved booking af en klipning. Efter besøget åb
 Ahmad bookingdetaljerne og vælger **Markér besøg som gennemført**. Funktionen
 bliver tilgængelig efter aftalens sluttid. Påmindelsen forfalder efter 28 dage.
 Kunden kan afmelde via sin bookingbekræftelse eller påmindelsen.
+
+### Kundeklub: stempler og kvitteringer
+
+Kør migrationerne `0005_website_loyalty.sql`, `0006_loyalty_card_links.sql` og
+`0007_loyalty_receipts.sql` i rækkefølge før den tilhørende kode sættes i drift.
+Et besøg med flere behandlinger giver ét stempel. Hvis bookingknappen viser, at
+kunden allerede har et registreret besøg, åbnes kundekortet for at samle
+behandlingerne. Se [driftsnoter og verificering](docs/loyalty-fixes.md).

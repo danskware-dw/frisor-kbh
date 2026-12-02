@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { transaction, lockMember, authorizeActor, validId } from "./database";
 import { getSummary, requestColumns } from "./queries";
-import { recordVisitInTransaction, linkBookings } from "./ledger";
+import {
+  recordVisitInTransaction,
+  linkBookings,
+  requireUnambiguousVisit,
+} from "./ledger";
 import { LoyaltyError, type LoyaltyRequest, type VisitDetails } from "./types";
 export async function submitVisitRequest(
   memberId: string,
@@ -132,6 +136,8 @@ export async function resolveVisitRequest(
           throw new LoyaltyError("Vælg et gyldigt besøg for denne kunde.", 409);
         visitId = details.existingVisitId;
       } else {
+        if (r.kind === "stamp" && !details.separateVisitConfirmed)
+          await requireUnambiguousVisit(tx, member.id, details.bookingIds);
         const v = await recordVisitInTransaction(
           tx,
           {

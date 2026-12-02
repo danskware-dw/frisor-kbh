@@ -94,3 +94,93 @@ test("the card hides a resolved request after 24 hours but keeps pending ones", 
   );
   assert.equal((await getCard(f.memberId)).request, null);
 });
+
+test("QR approval before the booking shortcut cannot award a second stamp", async () => {
+  const { resolveVisitRequest } = await import("../src/lib/loyalty/requests");
+  await f.booking("b1");
+  const r = await submitVisitRequest(f.memberId, "stamp");
+  await resolveVisitRequest(r.id, "approve", f.adminId, {
+    bookingIds: [],
+    paidConfirmed: true,
+  });
+  await assert.rejects(stampBooking("b1", f.adminId), /kundekort/);
+  assert.equal((await getSummary(f.memberId)).stampBalance, 1);
+});
+
+test("two service bookings need explicit grouping, including concurrent shortcuts", async () => {
+  await f.booking("haircut");
+  await f.booking("beard");
+  await f.client.query(
+    "UPDATE bookings SET time='10:30',treatment_name='Skæg' WHERE id='beard'",
+  );
+  const result = await Promise.allSettled([
+    stampBooking("haircut", f.adminId),
+    stampBooking("beard", f.adminId),
+  ]);
+  assert.equal(result.filter((r) => r.status === "fulfilled").length, 1);
+  assert.equal((await getSummary(f.memberId)).stampBalance, 1);
+});
+
+test("concurrent QR approval and booking shortcut award at most one stamp", async () => {
+  const { resolveVisitRequest } = await import("../src/lib/loyalty/requests");
+  await f.booking("b1");
+  const r = await submitVisitRequest(f.memberId, "stamp");
+  await Promise.allSettled([
+    resolveVisitRequest(r.id, "approve", f.adminId, {
+      bookingIds: [],
+      paidConfirmed: true,
+    }),
+    stampBooking("b1", f.adminId),
+  ]);
+  assert.equal((await getSummary(f.memberId)).stampBalance, 1);
+});
+
+test("a scan after booking approval must link the existing visit or confirm a separate visit", async () => {
+  const { resolveVisitRequest } = await import("../src/lib/loyalty/requests");
+  await f.booking("b1");
+  const first = await stampBooking("b1", f.adminId);
+  const r = await submitVisitRequest(f.memberId, "stamp");
+  await assert.rejects(
+    resolveVisitRequest(r.id, "approve", f.adminId, {
+      bookingIds: [],
+      paidConfirmed: true,
+    }),
+    /kundekort/,
+  );
+  await resolveVisitRequest(r.id, "approve", f.adminId, {
+    bookingIds: [],
+    paidConfirmed: true,
+    existingVisitId: first.visitId,
+  });
+  assert.equal((await getSummary(f.memberId)).stampBalance, 1);
+});
+
+test("staff can group the second service onto the first visit without another stamp", async () => {
+  const { attachBookings } = await import("../src/lib/loyalty/ledger");
+  await f.booking("haircut");
+  await f.booking("beard");
+  const first = await stampBooking("haircut", f.adminId);
+  await assert.rejects(stampBooking("beard", f.adminId));
+  await attachBookings(first.visitId, ["beard"], f.adminId);
+  assert.equal((await stampBooking("beard", f.adminId)).alreadyStamped, true);
+  assert.equal((await getSummary(f.memberId)).stampBalance, 1);
+  const {
+    rows: [r],
+  } = await f.client.query(
+    "SELECT count(*)::int AS n FROM bookings WHERE status='completed'",
+  );
+  assert.equal(r.n, 2);
+});
+
+test("staff can explicitly confirm a genuine second visit on the customer card", async () => {
+  const { resolveVisitRequest } = await import("../src/lib/loyalty/requests");
+  await f.booking("b1");
+  await stampBooking("b1", f.adminId);
+  const r = await submitVisitRequest(f.memberId, "stamp");
+  await resolveVisitRequest(r.id, "approve", f.adminId, {
+    bookingIds: [],
+    paidConfirmed: true,
+    separateVisitConfirmed: true,
+  });
+  assert.equal((await getSummary(f.memberId)).stampBalance, 2);
+});

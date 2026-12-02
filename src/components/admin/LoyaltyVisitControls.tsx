@@ -76,6 +76,7 @@ export function LoyaltyVisitControls({
       bookingIds: f.getAll("bookingIds"),
       paidConfirmed: kind === "paid",
       haircutConfirmed: kind === "reward",
+      separateVisitConfirmed: f.get("separateVisit") === "yes",
     };
     const ok = await run(
       pending
@@ -170,6 +171,18 @@ export function LoyaltyVisitControls({
               </p>
             )}
           </fieldset>
+          {pending?.kind === "stamp" && visits.some((v) => !v.voided_at) && (
+            <label className="flex items-start gap-3 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                name="separateVisit"
+                value="yes"
+                className="mt-1 h-4 w-4 accent-emerald-700"
+              />
+              Dette er et nyt, separat besøg. Det er ikke en ekstra behandling
+              fra et besøg, der allerede er registreret.
+            </label>
+          )}
           <button disabled={busy} className={button}>
             {busy
               ? "Gemmer…"
@@ -293,44 +306,49 @@ export function LoyaltyVisitControls({
                     </button>
                   )}
                 </div>
-                {!v.voided_at && v.kind !== "reward" && bookings.some((b) => !b.visit_id) && (
-                  <details className="text-sm text-gray-600">
-                    <summary className="min-h-10 cursor-pointer py-2">
-                      Knyt en ekstra booking til samme besøg
-                    </summary>
-                    <form
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        const f = new FormData(e.currentTarget);
-                        await run({
-                          action: "attach",
-                          visitId: v.id,
-                          bookingIds: [f.get("bookingId")],
-                        });
-                      }}
-                      className="mt-2 flex flex-col gap-2 sm:flex-row"
-                    >
-                      <select
-                        name="bookingId"
-                        required
-                        aria-label="Ekstra booking"
-                        className={field}
+                {!v.voided_at &&
+                  v.kind !== "reward" &&
+                  bookings.some((b) => !b.visit_id) && (
+                    <details className="text-sm text-gray-600">
+                      <summary className="min-h-10 cursor-pointer py-2">
+                        Knyt en ekstra booking til samme besøg
+                      </summary>
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          const f = new FormData(e.currentTarget);
+                          await run({
+                            action: "attach",
+                            visitId: v.id,
+                            bookingIds: [f.get("bookingId")],
+                          });
+                        }}
+                        className="mt-2 flex flex-col gap-2 sm:flex-row"
                       >
-                        <option value="">Vælg booking</option>
-                        {bookings
-                          .filter((b) => !b.visit_id)
-                          .map((b) => (
-                            <option key={b.id} value={b.id}>
-                              {b.date} · {b.treatment_name}
-                            </option>
-                          ))}
-                      </select>
-                      <button disabled={busy} className={`${button} shrink-0`}>
-                        Knyt til besøg
-                      </button>
-                    </form>
-                  </details>
-                )}
+                        <select
+                          name="bookingId"
+                          required
+                          aria-label="Ekstra booking"
+                          className={field}
+                        >
+                          <option value="">Vælg booking</option>
+                          {bookings
+                            .filter((b) => !b.visit_id)
+                            .map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {b.date} · {b.treatment_name}
+                              </option>
+                            ))}
+                        </select>
+                        <button
+                          disabled={busy}
+                          className={`${button} shrink-0`}
+                        >
+                          Knyt til besøg
+                        </button>
+                      </form>
+                    </details>
+                  )}
               </div>
             ))
           )}

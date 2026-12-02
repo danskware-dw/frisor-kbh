@@ -86,6 +86,33 @@ export async function linkBookings(
     [ids],
   );
 }
+/** Shortcuts must not guess whether another service belongs to an existing visit.
+ * Call while holding the member lock; the detail screen handles explicit grouping.
+ */
+export async function requireUnambiguousVisit(
+  tx: Connection,
+  memberId: string,
+  bookingIds: string[] = [],
+) {
+  const { rows } = await tx.query(
+    `SELECT v.id FROM loyalty_visits v WHERE v.member_id=$1 AND v.voided_at IS NULL AND (
+      (v.created_at AT TIME ZONE 'Europe/Copenhagen')::date = (now() AT TIME ZONE 'Europe/Copenhagen')::date
+      OR (v.happened_at AT TIME ZONE 'Europe/Copenhagen')::date = (now() AT TIME ZONE 'Europe/Copenhagen')::date
+      OR (v.happened_at AT TIME ZONE 'Europe/Copenhagen')::date::text IN (SELECT date FROM bookings WHERE id=ANY($2::text[]))
+      OR EXISTS (
+        SELECT 1 FROM loyalty_visit_bookings l JOIN bookings b ON b.id=l.booking_id
+        WHERE l.visit_id=v.id AND l.released_at IS NULL
+        AND b.date IN (SELECT date FROM bookings WHERE id=ANY($2::text[]))
+      )
+    ) LIMIT 1`,
+    [memberId, bookingIds],
+  );
+  if (rows.length)
+    throw new LoyaltyError(
+      "Kunden har allerede et registreret besøg. Åbn kundekortet og knyt behandlingerne til samme besøg, eller bekræft et nyt, separat besøg.",
+      409,
+    );
+}
 /** Caller must already hold the member lock and have authorized the admin in this transaction. */
 export async function recordVisitInTransaction(
   tx: Connection,

@@ -34,6 +34,7 @@ export type MemberRow = {
   active: boolean;
 };
 export type VisitDetails = {
+  separateVisitConfirmed?: boolean;
   bookingIds: string[];
   paidConfirmed: boolean;
   haircutConfirmed?: boolean;

@@ -10,7 +10,13 @@ export function loyaltyFixture() {
   const url = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
   if (!url)
     throw new Error("A database URL is required for isolated loyalty tests.");
-  if (new URL(url).hostname.endsWith('.pooler.supabase.com') && new URL(url).port !== '5432') throw new Error('Tests require a session-mode database connection (port 5432), never a transaction pooler.');
+  if (
+    new URL(url).hostname.endsWith(".pooler.supabase.com") &&
+    new URL(url).port !== "5432"
+  )
+    throw new Error(
+      "Tests require a session-mode database connection (port 5432), never a transaction pooler.",
+    );
   const schema = `loyalty_test_${process.pid}_${Date.now()}`;
   const client = new pg.Client({
     connectionString: url,
@@ -44,6 +50,7 @@ export function loyaltyFixture() {
     for (const file of [
       "drizzle/0005_website_loyalty.sql",
       "drizzle/0006_loyalty_card_links.sql",
+      "drizzle/0007_loyalty_receipts.sql",
     ]) {
       const migration = readFileSync(file, "utf8").replaceAll(
         '"public".',
@@ -53,7 +60,9 @@ export function loyaltyFixture() {
     }
   });
   beforeEach(async () => {
-    await client.query(`TRUNCATE ${['loyalty_requests','loyalty_visit_bookings','loyalty_visits','loyalty_members','loyalty_access_tokens','bookings','customers','admin_users','treatments','employees','categories'].map(name=>`"${schema}"."${name}"`).join(',')} CASCADE`);
+    await client.query(
+      `TRUNCATE ${["loyalty_requests", "loyalty_visit_bookings", "loyalty_visits", "loyalty_members", "loyalty_access_tokens", "bookings", "customers", "admin_users", "treatments", "employees", "categories"].map((name) => `"${schema}"."${name}"`).join(",")} CASCADE`,
+    );
     await client.query(
       "INSERT INTO admin_users (id,auth_user_id,email,full_name,role) VALUES ($1,$2,'admin@example.invalid','Test admin','admin')",
       [adminId, randomUUID()],

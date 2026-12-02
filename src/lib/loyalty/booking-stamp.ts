@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { transaction, authorizeActor, lockMember } from "./database";
-import { recordVisitInTransaction } from "./ledger";
+import { recordVisitInTransaction, requireUnambiguousVisit } from "./ledger";
 import { getSummary } from "./queries";
 import { LoyaltyError, type LoyaltySummary } from "./types";
 
@@ -59,6 +59,7 @@ export async function stampBooking(
         alreadyStamped: true,
         closedRequest: false,
       };
+    await requireUnambiguousVisit(tx, member.id, [bookingId]);
     await tx.query(
       "UPDATE loyalty_requests SET status='expired',resolved_at=now() WHERE member_id=$1 AND status='pending' AND expires_at<=now()",
       [member.id],

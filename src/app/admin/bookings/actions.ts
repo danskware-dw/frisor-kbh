@@ -89,10 +89,9 @@ export async function stampBookingAction(
   revalidatePath("/admin/bookings");
   revalidatePath(`/admin/bookings/${encodeURIComponent(bookingId)}`);
   revalidatePath("/admin/loyalty");
-  if (!result.alreadyStamped) {
-    const visitId = result.visitId;
-    after(() => sendVisitEmail(visitId));
-  }
+  const visitId = result.visitId;
+  // Replays retry a failed receipt; successful receipts are not sent again.
+  after(() => sendVisitEmail(visitId));
   const { stampBalance, availableRewards, progress } = result.summary;
   const balance = availableRewards > 0
     ? `Kunden har nu ${availableRewards} gratis ${availableRewards === 1 ? "klipning" : "klipninger"} klar.`
