@@ -37,15 +37,27 @@ export default async function Page() {
           hvert betalt besøg, uanset om du får klippet håret, ordnet skægget
           eller begge dele.
         </p>
-        <div className="my-8 flex max-w-sm gap-3" aria-hidden>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="flex aspect-square flex-1 items-center justify-center rounded-full border border-dashed border-brand-light/50"
-            >
-              <Scissors className="h-5 w-5 text-brand-light" />
+        <p className="sr-only">
+          Fem betalte besøg giver et stempel hver. Derefter er din næste
+          standardklipning gratis.
+        </p>
+        <div className="my-8 flex max-w-md gap-2 sm:gap-3" aria-hidden>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <div key={n} className="flex flex-1 flex-col items-center gap-2">
+              <div className="flex aspect-square w-full items-center justify-center rounded-full border border-dashed border-brand-light/50">
+                <Scissors className="h-5 w-5 text-brand-light" />
+              </div>
+              <span className="text-xs text-text-muted">{n}</span>
             </div>
           ))}
+          <div className="flex flex-1 flex-col items-center gap-2">
+            <div className="flex aspect-square w-full items-center justify-center rounded-full bg-brand-light shadow-[0_0_24px_rgba(85,160,157,0.35)]">
+              <Gift className="h-6 w-6 text-background" />
+            </div>
+            <span className="text-xs font-semibold text-brand-light">
+              Gratis
+            </span>
+          </div>
         </div>
         <div className="flex max-w-md gap-3 border-t border-border pt-6">
           <Gift className="h-6 w-6 shrink-0 text-brand-light" />
