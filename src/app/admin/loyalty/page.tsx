@@ -6,6 +6,7 @@ import {
   listPendingRequestsForAdmin,
 } from "@/lib/loyalty/queries";
 import { LoyaltyPendingRequests } from "@/components/admin/LoyaltyPendingRequests";
+import { NewMemberForm } from "@/components/admin/NewMemberForm";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -42,13 +43,16 @@ export default async function Page({
             Dine faste kunder. Deres besøg, stempler og næste belønning.
           </p>
         </div>
-        <Link
-          href="/admin/loyalty/qr"
-          className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-800"
-        >
-          Salonens QR-kode
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/admin/loyalty/qr"
+            className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-800"
+          >
+            Salonens QR-kode
+          </Link>
+        </div>
       </header>
+      <NewMemberForm />
       <LoyaltyPendingRequests initial={JSON.parse(JSON.stringify(pending))} />
       <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
         <div className="flex flex-col justify-between gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center">
@@ -65,8 +69,9 @@ export default async function Page({
             <input
               name="q"
               defaultValue={q}
-              aria-label="Søg kunder efter navn eller e-mail"
-              placeholder="Søg navn eller e-mail"
+              aria-label="Søg kunder efter navn, telefon eller e-mail"
+              placeholder="Navn, telefon eller e-mail"
+              inputMode="search"
               maxLength={120}
               className="min-w-0 rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900"
             />
@@ -96,6 +101,9 @@ export default async function Page({
                       {m.name}
                     </Link>
                     <span className="mt-1 block text-gray-500">{m.email}</span>
+                    {m.phone && (
+                      <span className="block text-gray-500">{m.phone}</span>
+                    )}
                   </td>
                   <td className="px-5 py-4 font-semibold text-gray-900">
                     {m.stampBalance}
@@ -128,6 +136,12 @@ export default async function Page({
               {q
                 ? "Ingen kunder matcher din søgning."
                 : "Når en kunde opretter sig, bliver navn, e-mail og stempler vist her."}
+              {q && (
+                <span className="mt-2 block">
+                  Er det en ny kunde? Brug &quot;Ny kunde i klubben&quot;
+                  ovenfor.
+                </span>
+              )}
             </p>
           )}
         </div>

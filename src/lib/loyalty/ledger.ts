@@ -28,12 +28,24 @@ export async function linkBookings(
 ) {
   const ids = [...new Set(bookingIds)].sort();
   if (!ids.length) return;
-  if(!member.customer_id){
-    await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))',['customer:'+member.email]);
-    const {rows:matches}=await tx.query('SELECT id FROM customers WHERE lower(trim(email))=$1',[member.email]);
-    if(matches.length!==1)throw new LoyaltyError('Kundens bookinger kan ikke forbindes entydigt. Kontakt salonen.',409);
-    member.customer_id=matches[0].id;
-    await tx.query('UPDATE loyalty_members SET customer_id=$2 WHERE id=$1',[member.id,member.customer_id]);
+  if (!member.customer_id) {
+    await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
+      "customer:" + member.email,
+    ]);
+    const { rows: matches } = await tx.query(
+      "SELECT id FROM customers WHERE lower(trim(email))=$1",
+      [member.email],
+    );
+    if (matches.length !== 1)
+      throw new LoyaltyError(
+        "Kundens bookinger kan ikke forbindes entydigt. Kontakt salonen.",
+        409,
+      );
+    member.customer_id = matches[0].id;
+    await tx.query("UPDATE loyalty_members SET customer_id=$2 WHERE id=$1", [
+      member.id,
+      member.customer_id,
+    ]);
   }
   const { rows } = await tx.query(
     `SELECT b.id,b.status,b.customer_id,b.date,(b.date::date+b.time::time+b.duration_minutes*interval '1 minute'<=now() AT TIME ZONE 'Europe/Copenhagen') AS ended FROM bookings b JOIN customers c ON c.id=b.customer_id WHERE b.id=ANY($1::text[]) ORDER BY b.id FOR UPDATE OF b`,
@@ -49,7 +61,8 @@ export async function linkBookings(
     )
   )
     throw new LoyaltyError("Vælg kun kundens gennemførte besøg.", 409);
-  if(new Set(rows.map(b=>b.date)).size>1)throw new LoyaltyError('Vælg kun bookinger fra samme besøg og dato.',409);
+  if (new Set(rows.map((b) => b.date)).size > 1)
+    throw new LoyaltyError("Vælg kun bookinger fra samme besøg og dato.", 409);
   for (const id of ids) {
     const {
       rows: [link],
@@ -109,7 +122,10 @@ export async function recordVisitInTransaction(
   if (input.kind === "paid" && !input.paidConfirmed)
     throw new LoyaltyError("Bekræft, at kunden har betalt for besøget.");
   if (input.kind === "reward") {
-    if(!input.haircutConfirmed)throw new LoyaltyError('Bekræft, at kunden har fået den gratis standardklipning.');
+    if (!input.haircutConfirmed)
+      throw new LoyaltyError(
+        "Bekræft, at kunden har fået den gratis standardklipning.",
+      );
     if (input.rewardTreatmentId !== rewardTreatmentId())
       throw new LoyaltyError(
         "Belønningen gælder kun den valgte standardklipning.",
@@ -122,14 +138,30 @@ export async function recordVisitInTransaction(
       throw new LoyaltyError("Belønningen er ikke tilgængelig.", 409);
     if ((await getSummary(member.id, tx)).availableRewards < 1)
       throw new LoyaltyError("Kunden har endnu ikke en gratis klipning.", 409);
-    let cutoff=input.happenedAt ? new Date(input.happenedAt) : new Date();
-    if(input.bookingIds.length){
-      const {rows:cuts}=await tx.query("SELECT ((date::date+time::time) AT TIME ZONE 'Europe/Copenhagen') AS started FROM bookings WHERE id=ANY($1::text[]) AND treatment_id=$2 ORDER BY date,time",[input.bookingIds,input.rewardTreatmentId]);
-      if(!cuts.length)throw new LoyaltyError('Vælg den booking, der indeholder standardklipningen. Et skægbesøg kan ikke indløse belønningen.',409);
-      cutoff=new Date(cuts[0].started);
+    let cutoff = input.happenedAt ? new Date(input.happenedAt) : new Date();
+    if (input.bookingIds.length) {
+      const { rows: cuts } = await tx.query(
+        "SELECT ((date::date+time::time) AT TIME ZONE 'Europe/Copenhagen') AS started FROM bookings WHERE id=ANY($1::text[]) AND treatment_id=$2 ORDER BY date,time",
+        [input.bookingIds, input.rewardTreatmentId],
+      );
+      if (!cuts.length)
+        throw new LoyaltyError(
+          "Vælg den booking, der indeholder standardklipningen. Et skægbesøg kan ikke indløse belønningen.",
+          409,
+        );
+      cutoff = new Date(cuts[0].started);
     }
-    const {rows:[earned]}=await tx.query("SELECT COALESCE(sum(CASE WHEN kind='paid' THEN 1 ELSE -5 END),0)::int AS balance FROM loyalty_visits WHERE member_id=$1 AND voided_at IS NULL AND happened_at<$2 AND created_at<=$2",[member.id,cutoff]);
-    if(earned.balance<5)throw new LoyaltyError('Belønningen var ikke optjent før dette besøg. Vælg et senere besøg.',409);
+    const {
+      rows: [earned],
+    } = await tx.query(
+      "SELECT COALESCE(sum(CASE WHEN kind='paid' THEN 1 ELSE -5 END),0)::int AS balance FROM loyalty_visits WHERE member_id=$1 AND voided_at IS NULL AND happened_at<$2 AND created_at<=$2",
+      [member.id, cutoff],
+    );
+    if (earned.balance < 5)
+      throw new LoyaltyError(
+        "Belønningen var ikke optjent før dette besøg. Vælg et senere besøg.",
+        409,
+      );
   }
   const visitId = randomUUID();
   await tx.query(
@@ -172,9 +204,10 @@ export async function voidVisit(
     await lockMember(tx, v.member_id);
     const {
       rows: [current],
-    } = await tx.query("SELECT voided_at,kind FROM loyalty_visits WHERE id=$1", [
-      visitId,
-    ]);
+    } = await tx.query(
+      "SELECT voided_at,kind FROM loyalty_visits WHERE id=$1",
+      [visitId],
+    );
     if (current.voided_at) return getSummary(v.member_id, tx);
     if (
       v.kind === "paid" &&
@@ -214,12 +247,17 @@ export async function attachBookings(
     const m = await lockMember(tx, v.member_id);
     const {
       rows: [current],
-    } = await tx.query("SELECT voided_at,kind FROM loyalty_visits WHERE id=$1", [
-      visitId,
-    ]);
+    } = await tx.query(
+      "SELECT voided_at,kind FROM loyalty_visits WHERE id=$1",
+      [visitId],
+    );
     if (current.voided_at)
       throw new LoyaltyError("Besøget er annulleret.", 409);
-    if(current.kind==='reward')throw new LoyaltyError('Ret belønningsbesøget før du ændrer dets bookinger.',409);
+    if (current.kind === "reward")
+      throw new LoyaltyError(
+        "Ret belønningsbesøget før du ændrer dets bookinger.",
+        409,
+      );
     await linkBookings(tx, m, visitId, bookingIds);
   });
 }

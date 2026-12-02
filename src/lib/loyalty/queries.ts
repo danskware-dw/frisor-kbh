@@ -78,15 +78,21 @@ export async function listMembersForAdmin(
   const page = Number.isFinite(input.page)
     ? Math.max(1, Math.floor(input.page))
     : 1;
+  // Phone search ignores spaces and "+45": "12 34 56 78" finds "+4512345678".
+  const digits = input.query.replace(/\D/g, "").slice(0, 20);
+  const phone =
+    digits.length >= 4 ? `%${digits.replace(/^45(?=\d{8}$)/, "")}%` : null;
+  const match = (p: string) =>
+    `(m.name ILIKE $1 OR m.email ILIKE $1 OR (${p}::text IS NOT NULL AND regexp_replace(m.phone,'\\D','','g') LIKE ${p}))`;
   const { rows } = await db.query<MemberListRow>(
-    `SELECT m.id AS "memberId",m.name,m.email,COALESCE(b.balance,0)::int AS "stampBalance",floor(COALESCE(b.balance,0)/5.0)::int AS "availableRewards",b.last_visit AS "lastVisitAt" FROM loyalty_members m LEFT JOIN (${balances}) b ON b.member_id=m.id WHERE m.name ILIKE $1 OR m.email ILIKE $1 ORDER BY m.name,m.id LIMIT 25 OFFSET $2`,
-    [q, (page - 1) * 25],
+    `SELECT m.id AS "memberId",m.name,m.email,m.phone,COALESCE(b.balance,0)::int AS "stampBalance",floor(COALESCE(b.balance,0)/5.0)::int AS "availableRewards",b.last_visit AS "lastVisitAt" FROM loyalty_members m LEFT JOIN (${balances}) b ON b.member_id=m.id WHERE ${match("$3")} ORDER BY m.name,m.id LIMIT 25 OFFSET $2`,
+    [q, (page - 1) * 25, phone],
   );
   const {
     rows: [count],
   } = await db.query(
-    "SELECT count(*)::int AS total FROM loyalty_members WHERE name ILIKE $1 OR email ILIKE $1",
-    [q],
+    `SELECT count(*)::int AS total FROM loyalty_members m WHERE ${match("$2")}`,
+    [q, phone],
   );
   return { rows, total: count.total };
 }

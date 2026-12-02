@@ -28,6 +28,7 @@ export async function stampBooking(
   bookingId: string,
   actorId: string,
 ): Promise<{
+  visitId: string;
   summary: LoyaltySummary;
   alreadyStamped: boolean;
   closedRequest: boolean;
@@ -53,6 +54,7 @@ export async function stampBooking(
     );
     if (link)
       return {
+        visitId: link.visit_id,
         summary: await getSummary(member.id, tx),
         alreadyStamped: true,
         closedRequest: false,
@@ -85,6 +87,7 @@ export async function stampBooking(
         [pending.id, actorId, visit.visitId],
       );
     return {
+      visitId: visit.visitId,
       summary: visit.summary,
       alreadyStamped: false,
       closedRequest: Boolean(pending),

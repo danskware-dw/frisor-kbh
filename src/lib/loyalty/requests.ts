@@ -13,8 +13,20 @@ export async function submitVisitRequest(
   validId(intentId);
   return transaction(async (tx) => {
     await lockMember(tx, memberId);
-    const { rows: [replay] } = await tx.query<LoyaltyRequest>(`SELECT ${requestColumns} FROM loyalty_requests WHERE member_id=$1 AND intent_id=$2`,[memberId,intentId]);
-    if(replay){if(replay.kind!==kind)throw new LoyaltyError("Anmodningen er allerede sendt med en anden type.",409);return replay;}
+    const {
+      rows: [replay],
+    } = await tx.query<LoyaltyRequest>(
+      `SELECT ${requestColumns} FROM loyalty_requests WHERE member_id=$1 AND intent_id=$2`,
+      [memberId, intentId],
+    );
+    if (replay) {
+      if (replay.kind !== kind)
+        throw new LoyaltyError(
+          "Anmodningen er allerede sendt med en anden type.",
+          409,
+        );
+      return replay;
+    }
     await tx.query(
       "UPDATE loyalty_requests SET status='expired',resolved_at=now() WHERE member_id=$1 AND status='pending' AND expires_at<=now()",
       [memberId],
@@ -77,11 +89,21 @@ export async function resolveVisitRequest(
     );
     if (r.status !== "pending") {
       if (r.status === (decision === "approve" ? "approved" : "rejected")) {
-        if(decision==='approve' && r.visitId && details?.bookingIds.length){
-          const {rows:[visit]}=await tx.query('SELECT voided_at,kind FROM loyalty_visits WHERE id=$1',[r.visitId]);
-          if(visit?.voided_at)throw new LoyaltyError('Besøget er annulleret.',409);
-          if(visit?.kind==='reward')throw new LoyaltyError('Tilføj ikke bookinger til en indløst belønning. Ret besøget først.',409);
-          await linkBookings(tx,member,r.visitId,details.bookingIds);
+        if (decision === "approve" && r.visitId && details?.bookingIds.length) {
+          const {
+            rows: [visit],
+          } = await tx.query(
+            "SELECT voided_at,kind FROM loyalty_visits WHERE id=$1",
+            [r.visitId],
+          );
+          if (visit?.voided_at)
+            throw new LoyaltyError("Besøget er annulleret.", 409);
+          if (visit?.kind === "reward")
+            throw new LoyaltyError(
+              "Tilføj ikke bookinger til en indløst belønning. Ret besøget først.",
+              409,
+            );
+          await linkBookings(tx, member, r.visitId, details.bookingIds);
         }
         return r;
       }

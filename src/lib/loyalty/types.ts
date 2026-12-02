@@ -44,6 +44,7 @@ export type MemberListRow = {
   memberId: string;
   name: string;
   email: string;
+  phone: string;
   stampBalance: number;
   availableRewards: number;
   lastVisitAt: string | null;

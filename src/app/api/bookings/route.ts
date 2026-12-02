@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createBooking } from "@/lib/booking/create-booking";
 import { BookingError } from "@/lib/booking/errors";
 import { createBookingSchema } from "@/lib/booking/validation";
+import { cardLinkForBooking } from "@/lib/loyalty/enroll";
 import {
   sendBookingConfirmation,
   sendOwnerBookingNotification,
@@ -32,8 +33,10 @@ export async function POST(request: NextRequest) {
     // Send emails synchronously before responding.
     // Wrapped in try/catch so email failures never block the booking response.
     try {
+      // Existing club members get a button to their stamp card. Never blocks the booking.
+      const loyaltyCardUrl = await cardLinkForBooking(booking);
       const notifications = await Promise.allSettled([
-        sendBookingConfirmation(booking),
+        sendBookingConfirmation(booking, loyaltyCardUrl),
         sendOwnerBookingNotification(booking),
       ]);
 

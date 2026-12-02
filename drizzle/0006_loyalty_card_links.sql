@@ -1,0 +1,1 @@
+ALTER TABLE "loyalty_access_tokens" ADD COLUMN "reusable" boolean DEFAULT false NOT NULL;

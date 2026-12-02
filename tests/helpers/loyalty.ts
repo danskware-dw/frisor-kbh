@@ -41,11 +41,16 @@ export function loyaltyFixture() {
       );
     }
     await client.query(`SET search_path TO "${schema}"`);
-    const migration = readFileSync(
+    for (const file of [
       "drizzle/0005_website_loyalty.sql",
-      "utf8",
-    ).replaceAll('"public".', `"${schema}".`);
-    await client.query(migration);
+      "drizzle/0006_loyalty_card_links.sql",
+    ]) {
+      const migration = readFileSync(file, "utf8").replaceAll(
+        '"public".',
+        `"${schema}".`,
+      );
+      await client.query(migration);
+    }
   });
   beforeEach(async () => {
     await client.query(`TRUNCATE ${['loyalty_requests','loyalty_visit_bookings','loyalty_visits','loyalty_members','loyalty_access_tokens','bookings','customers','admin_users','treatments','employees','categories'].map(name=>`"${schema}"."${name}"`).join(',')} CASCADE`);

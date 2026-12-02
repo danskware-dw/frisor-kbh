@@ -28,7 +28,7 @@ export function GET(request: Request) {
       400,
     );
   return page(
-    '<h1>Dit kort venter på dig</h1><p>Bekræft for at logge ind og se dine stempler.</p><form method="post"><button style="background:#55a09d;color:#0b0d0d;border:0;border-radius:8px;padding:14px 24px;font:inherit;cursor:pointer">Log ind i kundeklubben</button></form>',
+    '<h1>Dit stempelkort venter</h1><p>Tryk på knappen for at se dine stempler.</p><form method="post"><button style="background:#55a09d;color:#0b0d0d;border:0;border-radius:8px;padding:14px 24px;font:inherit;cursor:pointer">Se mit stempelkort</button></form>',
   );
 }
 export async function POST(request: Request) {
@@ -40,7 +40,10 @@ export async function POST(request: Request) {
       status: 303,
       headers: {
         ...privateHeaders,
-        Location: "/kundeklub/besoeg",
+        Location:
+          new URL(request.url).searchParams.get("to") === "kort"
+            ? "/kundeklub/kort"
+            : "/kundeklub/besoeg",
         "Set-Cookie": `${MEMBER_COOKIE}=${result.cookieValue}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_SECONDS}${new URL(request.url).protocol === "https:" ? "; Secure" : ""}`,
       },
     });

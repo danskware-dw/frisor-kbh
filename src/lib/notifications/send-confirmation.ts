@@ -17,7 +17,7 @@ function formatDateDanish(dateStr: string): string {
   }).format(date);
 }
 
-function buildConfirmationHtml(booking: BookingResult): string {
+function buildConfirmationHtml(booking: BookingResult, loyaltyCardUrl?: string): string {
   const customerName = escapeHtml(booking.customerName);
   const treatmentName = escapeHtml(booking.treatmentName);
   const employeeName = escapeHtml(booking.employeeName);
@@ -89,6 +89,17 @@ function buildConfirmationHtml(booking: BookingResult): string {
               <p style="margin:16px 0 0;"><a href="${directionsUrl}" style="display:inline-block;padding:11px 16px;border-radius:8px;background:#171717;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">Se rutevejledning</a></p>
             </td>
           </tr>
+          ${loyaltyCardUrl ? `<tr>
+            <td style="padding:20px 32px 0;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #647e68;border-radius:12px;background:#ece9df;">
+                <tr><td style="padding:18px 20px;color:#173c36;">
+                  <div style="font-size:15px;font-weight:700;">Dit besøg tæller i kundeklubben ✂️</div>
+                  <div style="margin-top:6px;font-size:14px;line-height:1.6;">Ahmad giver dig stemplet, når du har betalt. Du skal ikke gøre noget.</div>
+                  <a href="${escapeHtml(loyaltyCardUrl)}" style="display:inline-block;margin-top:12px;padding:10px 16px;border-radius:8px;background:#173c36;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">Se dit stempelkort</a>
+                </td></tr>
+              </table>
+            </td>
+          </tr>` : ""}
           <tr>
             <td style="padding:24px 32px 32px;">
               <h2 style="margin:0 0 8px;font-size:17px;color:#171717;">Skal tiden ændres?</h2>
@@ -110,7 +121,7 @@ function buildConfirmationHtml(booking: BookingResult): string {
 </html>`;
 }
 
-function buildConfirmationText(booking: BookingResult): string {
+function buildConfirmationText(booking: BookingResult, loyaltyCardUrl?: string): string {
   const address = `${siteConfig.contact.address}, ${siteConfig.contact.postalCode} ${siteConfig.contact.city}`;
 
   return `Hej ${booking.customerName},
@@ -126,7 +137,11 @@ Pris: ${booking.priceLabel ?? "Oplyses i salonen"}
 Adresse: ${address}
 
 Kom gerne 5 minutter før din tid. Der kræves ingen særlig forberedelse.
-
+${loyaltyCardUrl ? `
+KUNDEKLUB
+Dit besøg tæller. Ahmad giver dig stemplet, når du har betalt.
+Se dit stempelkort: ${loyaltyCardUrl}
+` : ""}
 Skal tiden ændres eller aflyses? Ring til os på ${siteConfig.contact.phone}, eller svar på denne e-mail. Kontakt os gerne så tidligt som muligt.
 
 Bookingnummer: ${booking.id}
@@ -137,13 +152,14 @@ ${siteConfig.businessName}`;
 
 /** Send a booking confirmation email to the customer. */
 export async function sendBookingConfirmation(
-  booking: BookingResult
+  booking: BookingResult,
+  loyaltyCardUrl?: string
 ): Promise<void> {
   await sendEmail({
     to: booking.customerEmail,
     subject: `Din tid hos ${siteConfig.businessName} er bekræftet – ${formatDateDanish(booking.date)} kl. ${booking.time}`,
-    html: buildConfirmationHtml(booking),
-    text: buildConfirmationText(booking),
+    html: buildConfirmationHtml(booking, loyaltyCardUrl),
+    text: buildConfirmationText(booking, loyaltyCardUrl),
   });
 }
 

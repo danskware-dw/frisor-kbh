@@ -43,6 +43,13 @@
       "when": 1796171699239,
       "tag": "0005_website_loyalty",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796175163123,
+      "tag": "0006_loyalty_card_links",
+      "breakpoints": true
     }
   ]
 }

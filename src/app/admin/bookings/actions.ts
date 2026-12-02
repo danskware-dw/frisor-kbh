@@ -3,6 +3,8 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { sendVisitEmail } from "@/lib/loyalty/notify";
 import { requireAdmin } from "@/lib/auth/admin";
 import { cancelBooking } from "@/lib/booking/cancel-booking";
 import { BookingError } from "@/lib/booking/errors";
@@ -87,6 +89,10 @@ export async function stampBookingAction(
   revalidatePath("/admin/bookings");
   revalidatePath(`/admin/bookings/${encodeURIComponent(bookingId)}`);
   revalidatePath("/admin/loyalty");
+  if (!result.alreadyStamped) {
+    const visitId = result.visitId;
+    after(() => sendVisitEmail(visitId));
+  }
   const { stampBalance, availableRewards, progress } = result.summary;
   const balance = availableRewards > 0
     ? `Kunden har nu ${availableRewards} gratis ${availableRewards === 1 ? "klipning" : "klipninger"} klar.`
@@ -96,6 +102,6 @@ export async function stampBookingAction(
   }
   return {
     success: true,
-    message: `Besøget er gennemført og stemplet givet (${stampBalance} i alt). ${balance}${result.closedRequest ? " Kundens anmodning er også godkendt." : ""}`,
+    message: `Besøget er gennemført og stemplet givet (${stampBalance} i alt). ${balance}${result.closedRequest ? " Kundens anmodning er også godkendt." : ""} Kunden får en e-mail med sit stempelkort.`,
   };
 }

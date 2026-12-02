@@ -5,6 +5,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { z } from "zod";
+import type { PoolClient } from "pg";
 import { getDb } from "../db/client";
 import { sendEmail, type SendEmailOptions } from "../notifications/provider";
 import { escapeHtml } from "../notifications/html";
@@ -61,6 +62,31 @@ export async function getMemberSession(
   );
   return rows.length ? { memberId: claims.memberId } : null;
 }
+export const CARD_LINK_DAYS = 30;
+/**
+ * A login link for emails the salon sends (booking confirmation, stamp
+ * receipt). Unlike the 15-minute login link it can be opened again for
+ * CARD_LINK_DAYS, so tapping it twice or on a second phone still works.
+ * The confirm page still needs a button press, so mail scanners cannot use it.
+ */
+export async function createCardLink(
+  tx: Pick<PoolClient, "query">,
+  member: { email: string; name: string; phone: string },
+  to: "kort" | "besoeg" = "kort",
+): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+  const systemHash = createHmac("sha256", sessionSecret())
+    .update("system:email")
+    .digest("hex");
+  await tx.query(
+    `INSERT INTO loyalty_access_tokens (token_hash,email,name,phone,ip_hash,expires_at,reusable) VALUES ($1,$2,$3,$4,$5,now()+interval '${CARD_LINK_DAYS} days',true)`,
+    [hash(token), member.email, member.name, member.phone, systemHash],
+  );
+  const url = new URL("/kundeklub/bekraeft", siteConfig.url);
+  url.searchParams.set("token", token);
+  url.searchParams.set("to", to);
+  return url.href;
+}
 export async function requestMemberLink(
   input: { name: string; email: string; phone: string },
   ipKey: string,
@@ -85,12 +111,12 @@ export async function requestMemberLink(
       "loyalty-email:" + data.email,
     ]);
     await tx.query(
-      "DELETE FROM loyalty_access_tokens WHERE created_at<now()-interval '1 day'",
+      "DELETE FROM loyalty_access_tokens WHERE expires_at<now()-interval '1 day'",
     );
     const {
       rows: [counts],
     } = await tx.query(
-      "SELECT count(*) FILTER(WHERE email=$1 AND created_at>now()-interval '15 minutes')::int AS email_count,count(*) FILTER(WHERE ip_hash=$2 AND created_at>now()-interval '1 hour')::int AS ip_count FROM loyalty_access_tokens WHERE created_at>now()-interval '1 hour'",
+      "SELECT count(*) FILTER(WHERE email=$1 AND created_at>now()-interval '15 minutes')::int AS email_count,count(*) FILTER(WHERE ip_hash=$2 AND created_at>now()-interval '1 hour')::int AS ip_count FROM loyalty_access_tokens WHERE created_at>now()-interval '1 hour' AND NOT reusable",
       [data.email, ipHash],
     );
     if (counts.email_count >= 3 || counts.ip_count >= 20) return false;
@@ -125,7 +151,7 @@ export async function consumeMemberLink(
     const {
       rows: [t],
     } = await tx.query(
-      "SELECT * FROM loyalty_access_tokens WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now() FOR UPDATE",
+      "SELECT * FROM loyalty_access_tokens WHERE token_hash=$1 AND (used_at IS NULL OR reusable) AND expires_at>now() FOR UPDATE",
       [hash(token)],
     );
     if (!t)
@@ -163,7 +189,7 @@ export async function consumeMemberLink(
     if (!member.active)
       throw new LoyaltyError("Kontoen er ikke aktiv. Kontakt Ahmad.", 403);
     await tx.query(
-      "UPDATE loyalty_access_tokens SET used_at=now() WHERE id=$1",
+      "UPDATE loyalty_access_tokens SET used_at=COALESCE(used_at,now()) WHERE id=$1",
       [t.id],
     );
     return {

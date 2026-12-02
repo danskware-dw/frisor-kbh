@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { sendVisitEmail } from "@/lib/loyalty/notify";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { recordVisit, voidVisit, attachBookings } from "@/lib/loyalty/ledger";
 import { resolveVisitRequest } from "@/lib/loyalty/requests";
@@ -46,16 +48,21 @@ export async function POST(request: Request) {
     const parsed = action.safeParse(await request.json());
     if (!parsed.success) throw new LoyaltyError("Oplysningerne er ugyldige.");
     const input = parsed.data;
-    if (input.action === "resolve")
-      await resolveVisitRequest(input.requestId, input.decision, admin.id, {
+    let emailVisitId: string | null = null;
+    if (input.action === "resolve") {
+      const resolved = await resolveVisitRequest(input.requestId, input.decision, admin.id, {
         bookingIds: input.bookingIds,
         paidConfirmed: input.paidConfirmed,
         haircutConfirmed: input.haircutConfirmed,
         existingVisitId: input.existingVisitId,
         rewardTreatmentId: process.env.LOYALTY_REWARD_TREATMENT_ID,
       });
-    if (input.action === "record")
-      await recordVisit(
+      // A request linked to an already-recorded visit has had its email already.
+      if (input.decision === "approve" && !input.existingVisitId)
+        emailVisitId = resolved.visitId;
+    }
+    if (input.action === "record") {
+      const recorded = await recordVisit(
         {
           ...input,
           rewardTreatmentId:
@@ -63,6 +70,12 @@ export async function POST(request: Request) {
         },
         admin.id,
       );
+      if (!recorded.replayed) emailVisitId = recorded.visitId;
+    }
+    if (emailVisitId) {
+      const visitId = emailVisitId;
+      after(() => sendVisitEmail(visitId));
+    }
     if (input.action === "void")
       await voidVisit(input.visitId, input.reason, admin.id);
     if (input.action === "attach")

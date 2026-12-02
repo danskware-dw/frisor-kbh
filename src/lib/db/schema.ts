@@ -241,4 +241,6 @@ export const loyaltyAccessTokens = pgTable('loyalty_access_tokens', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   usedAt: timestamp('used_at', { withTimezone: true }),
+  // Card links in booking/stamp emails: usable repeatedly until they expire (30 days).
+  reusable: boolean('reusable').notNull().default(false),
 }, table => [index('loyalty_access_email_idx').on(table.email,table.createdAt), index('loyalty_access_ip_idx').on(table.ipHash,table.createdAt)]).enableRLS();

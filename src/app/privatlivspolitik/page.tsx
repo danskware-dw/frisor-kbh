@@ -142,7 +142,7 @@ export default function PrivatlivspolitikPage() {
             <section>
               <h2 className="text-white font-heading text-2xl uppercase tracking-wide mb-4">Kundeklub og stempelkort</h2>
               <p>Når du tilmelder dig kundeklubben, gemmer vi dit navn, din bekræftede e-mailadresse, eventuelt telefonnummer samt anmodninger, godkendte besøg, stempler og indløste belønninger. Oplysningerne bruges til at administrere dit kort og vises for dig og salonens autoriserede administratorer. Tilmelding til kundeklubben tilmelder dig ikke markedsføring.</p>
-              <p className="mt-3">Et nødvendigt login-cookie holder dig logget ind i op til 12 måneder, så du ikke skal logge ind ved hvert besøg. Du kan altid logge ud på dit kort. Login-links udløber efter 15 minutter; deres gemte oplysninger slettes ved næste login-anmodning efter 24 timer. Din kundeklubkonto og besøgshistorik gemmes, mens kontoen er aktiv, så dine stempler bevares. Kontakt salonen, hvis du ønsker kontoen lukket og dine oplysninger slettet.</p>
+              <p className="mt-3">Et nødvendigt login-cookie holder dig logget ind i op til 12 måneder, så du ikke skal logge ind ved hvert besøg. Du kan altid logge ud på dit kort. Login-links, du selv beder om, udløber efter 15 minutter. Links til dit stempelkort i vores e-mails (bookingbekræftelse og kvittering for stempler) virker i 30 dage. Udløbne links slettes ved næste login-anmodning efter 24 timer. Din kundeklubkonto og besøgshistorik gemmes, mens kontoen er aktiv, så dine stempler bevares. Kontakt salonen, hvis du ønsker kontoen lukket og dine oplysninger slettet.</p>
             </section>
             <section>
               <h2 className="text-white font-heading text-2xl uppercase tracking-wide mb-4">
