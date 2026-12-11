@@ -52,7 +52,7 @@ export function MobileNavigation({ isOpen, onClose, showLoyalty = false }: Mobil
     <div
       id="mobile-menu"
       ref={dialogRef}
-      className="fixed inset-x-0 bottom-0 top-[calc(92px+env(safe-area-inset-top))] z-40 flex flex-col overflow-y-auto overscroll-contain bg-black/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl md:hidden animate-in fade-in duration-200"
+      className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-black/95 pt-[calc(88px+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl md:hidden animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-label="Hovedmenu"
@@ -63,8 +63,8 @@ export function MobileNavigation({ isOpen, onClose, showLoyalty = false }: Mobil
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center space-y-8 px-4 py-10">
-        <nav aria-label="Mobil hovednavigation" className="flex flex-col items-center space-y-5">
+      <div className="relative z-10 my-auto flex w-full flex-col items-center gap-6 px-4 py-8">
+        <nav aria-label="Mobil hovednavigation" className="flex flex-col items-center gap-3">
           {links.map((item) => (
             <a
               key={item.label}
@@ -77,7 +77,7 @@ export function MobileNavigation({ isOpen, onClose, showLoyalty = false }: Mobil
           ))}
         </nav>
 
-        <div className="mt-8 w-full max-w-xs">
+        <div className="mt-2 w-full max-w-xs">
           <Button
             href={siteConfig.contact.bookingUrl}
             variant="primary"

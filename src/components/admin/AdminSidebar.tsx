@@ -38,7 +38,7 @@ export function AdminSidebar({
 
   return (
     <aside className={cn("flex h-full w-64 flex-col border-r border-gray-200 bg-white", className)}>
-      <div className="flex h-16 items-center border-b border-gray-200 px-6">
+      <div className="flex h-16 shrink-0 items-center border-b border-gray-200 px-6">
         <Link
           href="/"
           onClick={onNavigate}
@@ -49,7 +49,7 @@ export function AdminSidebar({
         </Link>
       </div>
       
-      <nav className="flex-1 space-y-1 px-3 py-4">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -78,7 +78,7 @@ export function AdminSidebar({
         })}
       </nav>
 
-      <div className="border-t border-gray-200 p-4">
+      <div className="shrink-0 border-t border-gray-200 p-4">
         <form action={logout}>
           <button
             type="submit"
