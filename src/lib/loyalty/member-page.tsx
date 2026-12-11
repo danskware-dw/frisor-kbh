@@ -6,8 +6,10 @@ import { loyaltyEnabled } from "./config";
 import { LoyaltyCard } from "@/components/loyalty/LoyaltyCard";
 export async function MemberCardPage({
   canRequest = false,
+  stampToken,
 }: {
   canRequest?: boolean;
+  stampToken?: string;
 }) {
   if (!loyaltyEnabled())
     return (
@@ -23,7 +25,8 @@ export async function MemberCardPage({
   const session = await getMemberSession(
     (await cookies()).get(MEMBER_COOKIE)?.value,
   );
-  if (!session) redirect("/kundeklub");
+  if (!session)
+    redirect(stampToken ? "/kundeklub?stempel=1" : "/kundeklub");
   const card = await getCard(session.memberId);
   return (
     <>
@@ -38,6 +41,7 @@ export async function MemberCardPage({
       <LoyaltyCard
         initial={JSON.parse(JSON.stringify(card))}
         canRequest={canRequest}
+        stampToken={stampToken}
       />
     </>
   );

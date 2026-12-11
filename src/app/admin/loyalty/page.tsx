@@ -46,9 +46,9 @@ export default async function Page({
         <div className="flex flex-wrap gap-3">
           <Link
             href="/admin/loyalty/qr"
-            className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-800"
+            className="rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
           >
-            Salonens QR-kode
+            Vis engangs-QR &amp; skilt
           </Link>
         </div>
       </header>

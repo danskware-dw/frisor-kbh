@@ -4,7 +4,13 @@ import { Scissors, Gift } from "lucide-react";
 import { getMemberSession, MEMBER_COOKIE } from "@/lib/loyalty/access";
 import { loyaltyEnabled } from "@/lib/loyalty/config";
 import { JoinForm } from "@/components/loyalty/JoinForm";
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ stempel?: string }>;
+}) {
+  const params = await searchParams;
+  const fromStampQr = params.stempel === "1";
   if (!loyaltyEnabled())
     return (
       <div className="mx-auto max-w-xl">
@@ -69,20 +75,26 @@ export default async function Page() {
         </div>
         <ol className="mt-8 space-y-3 text-sm text-text-muted">
           <li>
-            <span className="mr-3 text-brand-light">01</span>Log ind og få dit
-            personlige kort.
+            <span className="mr-3 text-brand-light">01</span>Log ind én gang og
+            få dit personlige kort.
           </li>
           <li>
-            <span className="mr-3 text-brand-light">02</span>Scan QR-koden i
-            salonen og anmod om et stempel.
+            <span className="mr-3 text-brand-light">02</span>Scan Ahmads QR-kode
+            ved betaling i salonen.
           </li>
           <li>
-            <span className="mr-3 text-brand-light">03</span>Ahmad godkender
-            besøget. Stemplet er dit.
+            <span className="mr-3 text-brand-light">03</span>Dit stempel vises
+            med det samme på skærmen.
           </li>
         </ol>
       </section>
       <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+        {fromStampQr && (
+          <p className="mb-5 rounded-xl border border-brand-light/40 bg-brand/20 p-4 text-sm leading-relaxed text-text">
+            Log ind eller opret dig én gang herunder — derefter scanner du bare
+            Ahmads QR-kode, så vises dit stempel med det samme.
+          </p>
+        )}
         <h2 className="mb-2 text-2xl normal-case">Dit kort starter her</h2>
         <p className="mb-7 text-sm leading-relaxed text-text-muted">
           Opret dig eller log ind. Vi sender et sikkert link til din e-mail.
