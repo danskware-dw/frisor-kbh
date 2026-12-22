@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Calendar,
   Scissors,
+  Gift,
   Image as ImageIcon,
   Settings,
   LogOut,
@@ -19,12 +20,12 @@ export function cn(...inputs: (string | undefined | null | false)[]) {
 }
 
 const navItems = [
-  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { name: 'Bookings', href: '/admin/bookings', icon: Calendar },
-  { name: 'Services', href: '/admin/services', icon: Scissors },
-  { name: 'Kundeklub', href: '/admin/loyalty', icon: Scissors },
-  { name: 'Gallery', href: '/admin/gallery', icon: ImageIcon },
-  { name: 'Settings', href: '/admin/settings', icon: Settings },
+  { name: 'Overblik', href: '/admin', icon: LayoutDashboard },
+  { name: 'Bookinger', href: '/admin/bookings', icon: Calendar },
+  { name: 'Behandlinger', href: '/admin/services', icon: Scissors },
+  { name: 'Kundeklub', href: '/admin/loyalty', icon: Gift },
+  { name: 'Galleri', href: '/admin/gallery', icon: ImageIcon },
+  { name: 'Indstillinger', href: '/admin/settings', icon: Settings },
 ];
 
 export function AdminSidebar({
@@ -51,7 +52,10 @@ export function AdminSidebar({
       
       <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {navItems.map((item) => {
-          const isActive = pathname === item.href;
+          // Sub-pages (one booking, one member, the QR page) keep their section highlighted.
+          const isActive =
+            pathname === item.href ||
+            (item.href !== '/admin' && pathname.startsWith(`${item.href}/`));
           const Icon = item.icon;
           return (
             <Link

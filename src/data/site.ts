@@ -26,9 +26,9 @@ export const siteConfig: SiteConfig = {
     facebook: "",
   },
   seo: {
-    defaultTitle: "FRISØR KBH | Herrefrisør på Frederiksberg",
+    defaultTitle: "Herrefrisør på Frederiksberg – klip og skæg | FRISØR KBH",
     defaultDescription:
-      "Book tid hos FRISØR KBH på Vesterbrogade 171. Herreklip, skin fade og skægtrimning med online booking, drop-in og tydelige priser.",
+      "Herrefrisør på Vesterbrogade 171, Frederiksberg, tæt på Vesterbro. Herreklip, skin fade og skægtrimning. Book tid online, eller kom forbi som drop-in.",
   },
 };
 

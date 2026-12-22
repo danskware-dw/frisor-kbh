@@ -43,20 +43,22 @@ export function Hero({ closures = [], today = "" }: { closures?: SalonClosure[];
 
       <Container className="relative z-10 w-full flex flex-col items-center text-center">
         <ClosureNotices closures={closures} today={today} />
-        <span className="text-[var(--color-brand-light)] font-semibold tracking-[0.2em] uppercase text-sm md:text-base mb-6 block animate-in fade-in slide-in-from-bottom-4 duration-700">
-          Lokal herrefrisør på Frederiksberg
-        </span>
-        
-        <h1
-          className="text-balance font-heading text-white mb-6 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-150 fill-mode-both leading-[0.95]"
-          style={{
-            fontSize: "clamp(3rem, 8vw, 6rem)",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          {siteConfig.businessName}
+        {/* Both lines are the page's h1, so Google sees what the business is, not only its name. */}
+        <h1 className="mb-6">
+          <span className="font-body text-[var(--color-brand-light)] font-semibold tracking-[0.2em] uppercase text-sm md:text-base leading-normal mb-6 block animate-in fade-in slide-in-from-bottom-4 duration-700">
+            Lokal herrefrisør på Frederiksberg
+          </span>{" "}
+          <span
+            className="block text-balance font-heading text-white animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-150 fill-mode-both leading-[0.95]"
+            style={{
+              fontSize: "clamp(3rem, 8vw, 6rem)",
+              letterSpacing: "-0.02em",
+            }}
+          >
+            {siteConfig.businessName}
+          </span>
         </h1>
-        
+
         <p className="text-pretty text-lg md:text-xl text-[var(--color-text-muted)] max-w-2xl mb-4 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-both leading-relaxed">
           {siteConfig.description}
         </p>

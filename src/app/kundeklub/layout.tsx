@@ -1,13 +1,17 @@
 import { loyaltyEnabled } from "@/lib/loyalty/config";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import "./loyalty.css";
 export const metadata: Metadata = {
-  title: "Kundeklub · FRISØR KBH",
+  ...pageMetadata({
+    title: "Kundeklub · FRISØR KBH",
+    description: "Saml ét stempel ved hvert betalt besøg hos FRISØR KBH. Efter fem besøg er din næste standardklipning gratis.",
+    path: "/kundeklub",
+  }),
   robots: { index: false, follow: false },
   referrer: "strict-origin",
-  alternates: { canonical: "/kundeklub" },
 };
 export const dynamic = "force-dynamic";
 export default function LoyaltyLayout({

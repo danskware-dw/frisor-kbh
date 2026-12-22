@@ -43,7 +43,7 @@ export function AdminShell({
       </div>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-[300] md:hidden" role="dialog" aria-modal="true" aria-label="Admin navigation">
+        <div className="fixed inset-0 z-[300] md:hidden" role="dialog" aria-modal="true" aria-label="Adminmenu">
           <button
             type="button"
             className="absolute inset-0 cursor-default bg-gray-950/60 backdrop-blur-[2px]"

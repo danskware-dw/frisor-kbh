@@ -1,3 +1,4 @@
+import { siteConfig } from "@/data/site";
 import { getDb } from "@/lib/db/client";
 import { adminUsers, employees } from "@/lib/db/schema";
 import { asc, desc } from "drizzle-orm";
@@ -19,61 +20,33 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Settings</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Indstillinger</h1>
         <p className="mt-1 text-sm text-gray-500">
-          Manage your shop settings and administrator preferences.
+          Se salonens oplysninger, og styr medarbejdere og adgang.
         </p>
       </div>
 
       {/* General Settings */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="border-b border-gray-200 bg-gray-50/50 px-6 py-4">
-          <h2 className="text-lg font-semibold text-gray-900">Generelle Indstillinger</h2>
-          <p className="mt-1 text-sm text-gray-500">Grundlæggende information om din salon.</p>
+          <h2 className="text-lg font-semibold text-gray-900">Generelle oplysninger</h2>
+          <p className="mt-1 text-sm text-gray-500">Oplysningerne kan kun ændres af udvikleren.</p>
         </div>
         
         <div className="p-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Salonens Navn</label>
-              <input
-                type="text"
-                defaultValue="FRISØR KBH"
-                disabled
-                className="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 py-2 px-3 text-sm text-gray-500 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm border"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Kontakt Email</label>
-              <input
-                type="email"
-                defaultValue="frisorkbh@hotmail.com"
-                disabled
-                className="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 py-2 px-3 text-sm text-gray-500 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm border"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Valuta</label>
-              <select disabled className="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 py-2 px-3 text-sm text-gray-500 shadow-sm sm:text-sm border">
-                <option>DKK - Danske Kroner</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Booking Varsel</label>
-              <select disabled className="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 py-2 px-3 text-sm text-gray-500 shadow-sm sm:text-sm border">
-                <option>Minimum 2 timer før</option>
-              </select>
-            </div>
-          </div>
-          
-          <div className="mt-6 flex justify-end">
-            <button disabled className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white opacity-50 cursor-not-allowed">
-              Gem Ændringer
-            </button>
-          </div>
+          <dl className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {[
+              ["Salonens navn", siteConfig.businessName],
+              ["Kontakt-e-mail", siteConfig.contact.email],
+              ["Valuta", "DKK – danske kroner"],
+              ["Bookingfrist", "Kan bookes, indtil tiden starter"],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-sm font-medium text-gray-500">{label}</dt>
+                <dd className="mt-1 text-sm text-gray-900">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
 
@@ -91,25 +64,25 @@ export default async function SettingsPage() {
             <p className="text-sm text-gray-500">Ingen bookingmedarbejdere fundet.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-500">
-              <thead className="bg-white text-xs uppercase text-gray-400">
+          <div className="relative overflow-x-auto">
+            <table className="w-full text-left max-md:block text-sm text-gray-500">
+              <thead className="max-md:sr-only bg-white text-xs uppercase text-gray-400">
                 <tr>
                   <th scope="col" className="px-6 py-3 font-semibold">Navn</th>
                   <th scope="col" className="px-6 py-3 font-semibold">Booking</th>
                   <th scope="col" className="px-6 py-3 font-semibold text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
+              <tbody className="max-md:block divide-y divide-gray-100 bg-white">
                 {staffMembers.map((employee) => (
-                  <tr key={employee.id} className="transition-colors hover:bg-gray-50/50">
-                    <td className="whitespace-nowrap px-6 py-4">
+                  <tr key={employee.id} className="max-md:flex max-md:flex-col max-md:gap-1.5 max-md:px-6 max-md:py-4 transition-colors hover:bg-gray-50/50">
+                    <td className="md:whitespace-nowrap max-md:block max-md:break-words max-md:p-0 px-6 py-4">
                       <div className="font-medium text-gray-900">{employee.name}</div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="max-md:block max-md:break-words max-md:p-0 px-6 py-4">
                       {employee.active ? "Synlig for kunder" : "Skjult for kunder"}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right">
+                    <td className="md:whitespace-nowrap max-md:block max-md:break-words max-md:p-0 px-6 py-4 md:text-right">
                       <EmployeeStatusControl
                         employee={{
                           id: employee.id,
@@ -131,14 +104,11 @@ export default async function SettingsPage() {
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50/50 px-6 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Dashboard-adgang</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Adgang til admin</h2>
             <p className="mt-1 text-sm text-gray-500">
               Separate login-konti til administration. Dette er ikke bookingmedarbejdere.
             </p>
           </div>
-          <button className="rounded-md bg-white border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-            Tilføj Admin
-          </button>
         </div>
         
         {users.length === 0 ? (
@@ -146,29 +116,29 @@ export default async function SettingsPage() {
             <p className="text-sm text-gray-500">Ingen administratorer fundet i databasen.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-500">
-              <thead className="bg-white text-xs uppercase text-gray-400">
+          <div className="relative overflow-x-auto">
+            <table className="w-full text-left max-md:block text-sm text-gray-500">
+              <thead className="max-md:sr-only bg-white text-xs uppercase text-gray-400">
                 <tr>
                   <th scope="col" className="px-6 py-3 font-semibold">Navn</th>
-                  <th scope="col" className="px-6 py-3 font-semibold">Email</th>
+                  <th scope="col" className="px-6 py-3 font-semibold">E-mail</th>
                   <th scope="col" className="px-6 py-3 font-semibold">Rolle</th>
                   <th scope="col" className="px-6 py-3 font-semibold text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
+              <tbody className="max-md:block divide-y divide-gray-100 bg-white">
                 {users.map((user) => (
-                  <tr key={user.id} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="whitespace-nowrap px-6 py-4">
+                  <tr key={user.id} className="max-md:flex max-md:flex-col max-md:gap-1.5 max-md:px-6 max-md:py-4 hover:bg-gray-50/50 transition-colors">
+                    <td className="md:whitespace-nowrap max-md:block max-md:break-words max-md:p-0 px-6 py-4">
                       <div className="font-medium text-gray-900">{user.fullName}</div>
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4">
+                    <td className="md:whitespace-nowrap max-md:block max-md:break-words max-md:p-0 px-6 py-4">
                       {user.email}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 capitalize">
-                      {user.role}
+                    <td className="md:whitespace-nowrap max-md:block max-md:break-words max-md:p-0 px-6 py-4 capitalize">
+                      {user.role === "admin" ? "Administrator" : "Leder"}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right">
+                    <td className="md:whitespace-nowrap max-md:block max-md:break-words max-md:p-0 px-6 py-4 md:text-right">
                       <AdminStatusControl
                         user={{
                           id: user.id,

@@ -288,9 +288,9 @@ export default function ServicesManager({
             {category.treatments.length === 0 ? (
               <p className="px-6 py-8 text-center text-sm text-gray-500">Ingen behandlinger i denne kategori.</p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] text-left text-sm">
-                  <thead className="bg-white text-xs uppercase text-gray-500">
+              <div className="relative overflow-x-auto">
+                <table className="w-full text-left text-sm max-md:block md:min-w-[900px]">
+                  <thead className="bg-white text-xs uppercase text-gray-500 max-md:sr-only">
                     <tr>
                       <th className="px-5 py-3 font-semibold" scope="col">Behandling</th>
                       <th className="px-5 py-3 font-semibold" scope="col">Varighed</th>
@@ -299,10 +299,10 @@ export default function ServicesManager({
                       <th className="px-5 py-3 text-right font-semibold" scope="col">Handlinger</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-gray-100 max-md:block">
                     {category.treatments.map((treatment, index) => (
-                      <tr key={treatment.id} className="hover:bg-gray-50/60">
-                        <td className="px-5 py-3">
+                      <tr key={treatment.id} className="hover:bg-gray-50/60 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-4 max-md:gap-y-3 max-md:px-5 max-md:py-4">
+                        <td className="px-5 py-3 max-md:w-full max-md:p-0">
                           <div className="flex items-center gap-3">
                             <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
                               {treatment.image ? <Image src={treatment.image} alt={treatment.imageAlt || treatment.name} fill sizes="80px" className="object-cover" /> : <ImagePlus className="absolute inset-0 m-auto h-5 w-5 text-gray-400" aria-hidden="true" />}
@@ -313,14 +313,14 @@ export default function ServicesManager({
                             </div>
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3 text-gray-600">{treatment.durationMinutes} min</td>
-                        <td className="whitespace-nowrap px-5 py-3 font-medium text-gray-900">{treatment.price}</td>
-                        <td className="px-5 py-3">
+                        <td className="whitespace-nowrap px-5 py-3 text-gray-600 max-md:p-0">{treatment.durationMinutes} min</td>
+                        <td className="whitespace-nowrap px-5 py-3 font-medium text-gray-900 max-md:p-0">{treatment.price}</td>
+                        <td className="px-5 py-3 max-md:p-0">
                           <button type="button" disabled={busyId === treatment.id} onClick={() => run(treatment.id, () => setTreatmentStatus(treatment.id, !treatment.active))} className={`rounded-full border px-3 py-1 text-xs font-semibold ${treatment.active ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-gray-200 bg-gray-50 text-gray-600"}`}>
                             {treatment.active ? "Aktiv" : "Inaktiv"}
                           </button>
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-5 py-3 max-md:ml-auto max-md:p-0">
                           <div className="flex justify-end gap-1">
                             <button type="button" onClick={() => move(category, index, -1)} disabled={busyId !== null || index === 0} aria-label={`Flyt ${treatment.name} op`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-30"><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
                             <button type="button" onClick={() => move(category, index, 1)} disabled={busyId !== null || index === category.treatments.length - 1} aria-label={`Flyt ${treatment.name} ned`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-30"><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>

@@ -10,6 +10,7 @@ import {
   getBusinessHoursForDate,
   isBookableStartTime,
   isPastBookingDate,
+  isPastBookingTime,
 } from "./business-hours";
 import { rangesOverlap, timeToMinutes } from "./time";
 import { isValidDateKey } from "./validation";
@@ -93,10 +94,12 @@ export async function getAvailability(query: AvailabilityQuery) {
     query.date,
     query.employeeId
   );
+  // Drop times that have already started today (Copenhagen time).
+  const now = new Date();
   const allSlots = createBookableSlots(
     query.date,
     treatment.durationMinutes
-  );
+  ).filter((slot) => !isPastBookingTime(query.date, slot, now));
   const slots = filterAvailableSlots(
     allSlots,
     treatment.durationMinutes,
@@ -137,6 +140,13 @@ export async function assertSlotAvailable(
       "Tidspunktet ligger uden for salonens åbningstid.",
       400,
       "OUT_OF_HOURS"
+    );
+  }
+  if (isPastBookingTime(params.date, params.time)) {
+    throw new BookingError(
+      "Tidspunktet er allerede passeret. Vælg venligst et senere tidspunkt.",
+      409,
+      "PAST_TIME"
     );
   }
 

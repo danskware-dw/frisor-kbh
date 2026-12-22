@@ -1,14 +1,14 @@
 import { ReactNode } from "react";
 
-export function Scorecard({ 
-  title, 
-  value, 
-  trend, 
-  icon 
-}: { 
-  title: string; 
-  value: string; 
-  trend?: { value: string; positive: boolean };
+export function Scorecard({
+  title,
+  value,
+  hint,
+  icon,
+}: {
+  title: string;
+  value: string;
+  hint?: string;
   icon: ReactNode;
 }) {
   return (
@@ -19,14 +19,8 @@ export function Scorecard({
           {icon}
         </div>
       </div>
-      <div className="mt-4 flex items-baseline gap-2">
-        <h3 className="text-2xl font-bold text-gray-900">{value}</h3>
-        {trend && (
-          <span className={`text-sm font-medium ${trend.positive ? "text-emerald-600" : "text-red-600"}`}>
-            {trend.positive ? "+" : "-"}{trend.value}
-          </span>
-        )}
-      </div>
+      <p className="mt-4 text-2xl font-bold text-gray-900 tabular-nums">{value}</p>
+      {hint && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
     </div>
   );
 }

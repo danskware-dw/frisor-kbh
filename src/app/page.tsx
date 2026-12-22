@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";
 import { Services } from "@/components/sections/Services";
+import { Faq } from "@/components/sections/Faq";
 import { Benefits } from "@/components/sections/Benefits";
 import { OpeningHours } from "@/components/sections/OpeningHours";
 import { Gallery } from "@/components/sections/Gallery";
@@ -14,9 +15,19 @@ import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { galleryImages, treatments } from "@/lib/db/schema";
 import { listSalonClosures } from "@/lib/booking/salon-closures";
+import { siteConfig } from "@/data/site";
+import { galleryAltText } from "@/lib/seo/gallery-alt";
+import { buildBusinessJsonLd, serializeJsonLd } from "@/lib/seo/json-ld";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { getDateKeyInTimeZone } from "@/lib/booking/business-hours";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: siteConfig.seo.defaultTitle,
+  description: siteConfig.seo.defaultDescription,
+  path: "/",
+});
 
 export default async function Home() {
   let managedGalleryImages: (typeof galleryImages.$inferSelect)[] = [];
@@ -47,7 +58,7 @@ export default async function Home() {
   const galleryItems = managedGalleryImages.map((image) => ({
     id: image.id,
     src: image.url,
-    alt: image.altText || "Billede fra FRISØR KBH",
+    alt: galleryAltText(image.altText, image.mediaType),
     mediaType: image.mediaType === "video" ? "video" as const : "image" as const,
     caption: image.caption || undefined,
   }));
@@ -66,6 +77,10 @@ export default async function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildBusinessJsonLd(serviceItems)) }}
+      />
       <Header showLoyalty={loyaltyEnabled()} />
       {/* REC-04: id="main-content" enables skip-to-content link target */}
       <main id="main-content" className="flex min-h-screen flex-col">
@@ -75,6 +90,7 @@ export default async function Home() {
         <OpeningHours />
         <Gallery items={galleryItems} />
         <About />
+        <Faq services={serviceItems} />
         <Contact />
         <BookingCTA />
       </main>

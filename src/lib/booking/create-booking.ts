@@ -1,10 +1,12 @@
 import { randomUUID } from "crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, count, eq, gt, ne, sql } from "drizzle-orm";
+import { siteConfig } from "@/data/site";
 import { getDb } from "@/lib/db/client";
 import { bookings, customers, haircutReminders } from "@/lib/db/schema";
 import { assertSlotAvailable } from "./availability";
 import { getTreatmentById, getEmployeeById } from "./catalog";
 import { BookingError } from "./errors";
+import { MAX_BOOKINGS_PER_EMAIL_PER_DAY } from "./rate-limit";
 import type { CreateBookingInput } from "./validation";
 import { isValidPhone, isValidEmail } from "./validation";
 
@@ -80,6 +82,25 @@ export async function createBooking(
 
     if (existingCustomer) {
       customerId = existingCustomer.id;
+
+      // The email lock above keeps this count correct for simultaneous requests.
+      const [recent] = await tx
+        .select({ total: count() })
+        .from(bookings)
+        .where(
+          and(
+            eq(bookings.customerId, customerId),
+            ne(bookings.status, "cancelled"),
+            gt(bookings.createdAt, sql`now() - interval '24 hours'`)
+          )
+        );
+      if (recent.total >= MAX_BOOKINGS_PER_EMAIL_PER_DAY) {
+        throw new BookingError(
+          `Du har allerede lavet ${MAX_BOOKINGS_PER_EMAIL_PER_DAY} bookinger det seneste døgn. Ring til os på ${siteConfig.contact.phone}, hvis du vil booke flere.`,
+          429,
+          "TOO_MANY_BOOKINGS"
+        );
+      }
     } else {
       customerId = randomUUID();
       await tx.insert(customers).values({

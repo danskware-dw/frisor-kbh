@@ -25,6 +25,8 @@ export type CalendarAppointment = {
 type AdminBookingCalendarProps = {
   appointments: CalendarAppointment[];
   today: string;
+  /** Monday of the oldest week that is loaded. */
+  earliestDate: string;
 };
 
 const DAY_MS = 86_400_000;
@@ -112,7 +114,7 @@ function AppointmentDetails({ appointment }: { appointment: CalendarAppointment 
   );
 }
 
-export function AdminBookingCalendar({ appointments, today }: AdminBookingCalendarProps) {
+export function AdminBookingCalendar({ appointments, today, earliestDate }: AdminBookingCalendarProps) {
   const todayDate = useMemo(() => parseDateKey(today), [today]);
   const [weekStart, setWeekStart] = useState(() => startOfWeek(todayDate));
   const [selectedDate, setSelectedDate] = useState(today);
@@ -146,6 +148,7 @@ export function AdminBookingCalendar({ appointments, today }: AdminBookingCalend
     setSelectedDate(today);
   }
 
+  const isEarliestWeek = toDateKey(weekStart) <= earliestDate;
   const selectedDateObject = parseDateKey(selectedDate);
   const hours = Array.from({ length: 10 }, (_, index) => index + 9);
 
@@ -168,8 +171,9 @@ export function AdminBookingCalendar({ appointments, today }: AdminBookingCalend
           <button
             type="button"
             onClick={() => moveWeek(-1)}
+            disabled={isEarliestWeek}
             aria-label="Forrige uge"
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald-600"
+            className="inline-flex h-11 w-11 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald-600"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -358,7 +362,7 @@ export function AdminBookingCalendar({ appointments, today }: AdminBookingCalend
             {statusLabels[status]}
           </span>
         ))}
-        <span>Aflyste bookinger vises under alle bookinger.</span>
+        <span>Aflyste og ældre bookinger vises under alle bookinger.</span>
       </div>
     </section>
   );

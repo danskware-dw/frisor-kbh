@@ -1,16 +1,14 @@
 import { Container } from "@/components/ui/Container";
 import { siteConfig } from "@/data/site";
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: `Privatlivspolitik | ${siteConfig.businessName}`,
   description: `Læs om, hvordan ${siteConfig.businessName} behandler dine personoplysninger i overensstemmelse med GDPR.`,
-  alternates: {
-    canonical: "/privatlivspolitik",
-  },
-};
+  path: "/privatlivspolitik",
+});
 
 export default function PrivatlivspolitikPage() {
   const updatedDate = "2. december 2026";

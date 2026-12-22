@@ -42,6 +42,45 @@ export function isPastBookingDate(date: string, now = new Date()): boolean {
   return isValidDateKey(date) && date < getDateKeyInTimeZone(now);
 }
 
+/**
+ * How long before a start time it can still be booked online. 0 means a time
+ * can be booked until it begins; e.g. 120 would require two hours' notice.
+ */
+export const BOOKING_MIN_NOTICE_MINUTES = 0;
+
+/** Minutes since midnight right now in Copenhagen time (handles summer time). */
+export function getMinutesInTimeZone(
+  now = new Date(),
+  timeZone = BOOKING_TIME_ZONE
+): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value])
+  );
+  return Number(values.hour) * 60 + Number(values.minute);
+}
+
+/**
+ * True when a start time on a date has already begun (or is inside the notice
+ * window) in Copenhagen time, no matter which clock the visitor's device uses.
+ */
+export function isPastBookingTime(
+  date: string,
+  time: string,
+  now = new Date(),
+  noticeMinutes = BOOKING_MIN_NOTICE_MINUTES
+): boolean {
+  if (!isValidDateKey(date) || !isValidTimeKey(time)) return true;
+  const today = getDateKeyInTimeZone(now);
+  if (date !== today) return date < today;
+  return timeToMinutes(time) <= getMinutesInTimeZone(now) + noticeMinutes;
+}
+
 /** Generate all bookable time slots for a date, given a treatment duration. */
 export function createBookableSlots(
   date: string,

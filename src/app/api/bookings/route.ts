@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { siteConfig } from "@/data/site";
 import { createBooking } from "@/lib/booking/create-booking";
 import { BookingError } from "@/lib/booking/errors";
+import { allowBookingAttempt } from "@/lib/booking/rate-limit";
 import { createBookingSchema } from "@/lib/booking/validation";
 import { cardLinkForBooking } from "@/lib/loyalty/enroll";
 import {
@@ -14,6 +16,19 @@ export async function POST(request: NextRequest) {
   const startTime = Date.now();
 
   try {
+    // Only Vercel's own header can be trusted, so there is no limit locally.
+    const visitorIp = process.env.VERCEL
+      ? request.headers.get("x-vercel-forwarded-for")
+      : null;
+    if (visitorIp && !allowBookingAttempt(visitorIp)) {
+      return NextResponse.json(
+        {
+          error: `Der er lavet for mange forsøg. Vent 10 minutter, eller ring til os på ${siteConfig.contact.phone}.`,
+        },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const parsed = createBookingSchema.safeParse(body);
 

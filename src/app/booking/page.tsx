@@ -4,15 +4,17 @@ import BookingWizard from "@/components/booking/BookingWizard";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { listSalonClosures } from "@/lib/booking/salon-closures";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { getDateKeyInTimeZone } from "@/lib/booking/business-hours";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Bestil tid hos FRISØR KBH | Herrefrisør i København",
+export const metadata = pageMetadata({
+  title: "Book tid hos herrefrisør på Frederiksberg | FRISØR KBH",
   description:
-    "Bestil din næste frisørtid online hos FRISØR KBH på Vesterbrogade 171. Vi tilbyder herreklip, fades og skægtrimning.",
-};
+    "Book din næste klipning online hos FRISØR KBH på Vesterbrogade 171. Vælg herreklip, skæg eller børneklip, og find en ledig tid på få minutter.",
+  path: "/booking",
+});
 
 export default async function BookingPage() {
   let closures: Awaited<ReturnType<typeof listSalonClosures>> = [];

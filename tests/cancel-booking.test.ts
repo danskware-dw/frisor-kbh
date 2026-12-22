@@ -106,3 +106,20 @@ test("unknown and malformed booking IDs cannot change any booking", async () => 
   const result = await connection.query("SELECT status FROM bookings WHERE id = $1", [target.id]);
   assert.equal(result.rows[0].status, "confirmed");
 });
+
+test("one email can make five active bookings a day, and cancelled ones do not count", async () => {
+  const times = ["10:00", "10:20", "10:40", "11:00", "11:20"];
+  const made = [];
+  for (const time of times) made.push(await createBooking({ ...input, time }));
+
+  const tooMany = (error: unknown) =>
+    error instanceof BookingError && error.statusCode === 429 && error.code === "TOO_MANY_BOOKINGS";
+  await assert.rejects(createBooking({ ...input, time: "11:40" }), tooMany);
+  await createBooking({ ...input, time: "11:40", customerEmail: "someone-else@example.invalid" });
+
+  await connection.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1", [made[0].id]);
+  await createBooking({ ...input, time: "12:00" });
+
+  await connection.query("UPDATE bookings SET created_at = now() - interval '25 hours'");
+  await createBooking({ ...input, time: "12:20" });
+});
