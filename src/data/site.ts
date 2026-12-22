@@ -71,13 +71,14 @@ export const benefits: BenefitItem[] = [
 
 // ---------------------------------------------------------------------------
 // Opening Hours  (REC-01 + REC-15: structured openTime/closeTime for JSON-LD)
+// Online booking uses openTime/closeTime too, so this is the only place to edit.
 // ---------------------------------------------------------------------------
 export const openingHours: OpeningHoursItem[] = [
-  { day: "Mandag",  openTime: "10:00", closeTime: "18:00", hours: "10:00 – 18:00", schemaDay: "Monday" },
-  { day: "Tirsdag", openTime: "10:00", closeTime: "18:00", hours: "10:00 – 18:00", schemaDay: "Tuesday" },
-  { day: "Onsdag",  openTime: "10:00", closeTime: "18:00", hours: "10:00 – 18:00", schemaDay: "Wednesday" },
-  { day: "Torsdag", openTime: "10:00", closeTime: "18:00", hours: "10:00 – 18:00", schemaDay: "Thursday" },
-  { day: "Fredag",  openTime: "10:00", closeTime: "18:00", hours: "10:00 – 18:00", schemaDay: "Friday" },
+  { day: "Mandag",  openTime: "10:00", closeTime: "17:30", hours: "10:00 – 17:30", schemaDay: "Monday" },
+  { day: "Tirsdag", openTime: "10:00", closeTime: "17:30", hours: "10:00 – 17:30", schemaDay: "Tuesday" },
+  { day: "Onsdag",  openTime: "10:00", closeTime: "17:30", hours: "10:00 – 17:30", schemaDay: "Wednesday" },
+  { day: "Torsdag", openTime: "10:00", closeTime: "17:30", hours: "10:00 – 17:30", schemaDay: "Thursday" },
+  { day: "Fredag",  openTime: "10:00", closeTime: "17:30", hours: "10:00 – 17:30", schemaDay: "Friday" },
   { day: "Lørdag",  openTime: "09:00", closeTime: "16:00", hours: "09:00 – 16:00", schemaDay: "Saturday" },
   { day: "Søndag",  hours: "Lukket", isClosed: true, schemaDay: "Sunday" },
 ];

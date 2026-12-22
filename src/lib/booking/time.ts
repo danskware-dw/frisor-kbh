@@ -11,15 +11,13 @@ export function minutesToTime(totalMinutes: number): string {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
-/** Generate time slots from startHour to endHour at the given interval. */
+/** Generate time slots between two times (minutes since midnight) at the given interval. */
 export function createTimeSlots(
-  startHour: number,
-  endHour: number,
+  startMinutes: number,
+  endMinutes: number,
   intervalMinutes: number
 ): string[] {
   const slots: string[] = [];
-  const startMinutes = startHour * 60;
-  const endMinutes = endHour * 60;
 
   for (let m = startMinutes; m < endMinutes; m += intervalMinutes) {
     slots.push(minutesToTime(m));

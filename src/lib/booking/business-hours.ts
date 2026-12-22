@@ -1,22 +1,28 @@
+import { openingHours } from "../../data/site";
 import { createTimeSlots, timeToMinutes } from "./time";
 import { isValidDateKey, isValidTimeKey } from "./validation";
 
 export const BOOKING_TIME_ZONE = "Europe/Copenhagen";
 export const BOOKING_INTERVAL_MINUTES = 20;
 
+/** Opening and closing time in minutes since midnight. */
 export type BusinessHours = {
-  startHour: number;
-  endHour: number;
+  startMinutes: number;
+  endMinutes: number;
 };
 
 /** Returns business hours for a given date, or null if closed (e.g. Sunday). */
 export function getBusinessHoursForDate(date: string): BusinessHours | null {
   if (!isValidDateKey(date)) return null;
 
+  // openingHours runs Monday–Sunday, while getUTCDay() starts at Sunday.
   const dayOfWeek = new Date(`${date}T12:00:00Z`).getUTCDay();
-  if (dayOfWeek === 0) return null; // Sunday — closed
-  if (dayOfWeek === 6) return { startHour: 9, endHour: 16 }; // Saturday — short day
-  return { startHour: 10, endHour: 18 }; // Weekdays
+  const day = openingHours[(dayOfWeek + 6) % 7];
+  if (day.isClosed || !day.openTime || !day.closeTime) return null;
+  return {
+    startMinutes: timeToMinutes(day.openTime),
+    endMinutes: timeToMinutes(day.closeTime),
+  };
 }
 
 /** Get today's date key in Copenhagen timezone. */
@@ -91,11 +97,11 @@ export function createBookableSlots(
   if (!hours || durationMinutes <= 0 || intervalMinutes <= 0) return [];
 
   return createTimeSlots(
-    hours.startHour,
-    hours.endHour,
+    hours.startMinutes,
+    hours.endMinutes,
     intervalMinutes
   ).filter(
-    (slot) => timeToMinutes(slot) + durationMinutes <= hours.endHour * 60
+    (slot) => timeToMinutes(slot) + durationMinutes <= hours.endMinutes
   );
 }
 
@@ -122,7 +128,7 @@ export function isWithinBusinessHours(
 
   const start = timeToMinutes(time);
   return (
-    start >= hours.startHour * 60 &&
-    start + durationMinutes <= hours.endHour * 60
+    start >= hours.startMinutes &&
+    start + durationMinutes <= hours.endMinutes
   );
 }
